@@ -11,12 +11,12 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "channu-gam-samaj" }
   ],
-  // Database: create it with `npx wrangler d1 create cgs-db` and paste the id here.
+  // Database "cgs-db" (created Dec 18, APAC). For a new account: `npx wrangler d1 create cgs-db` and paste its id here.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "cgs-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e2d54b8f-784d-4841-8636-863e8b7879b8",
       "migrations_dir": "db/migrations"
     }
   ],

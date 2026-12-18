@@ -13,6 +13,7 @@
     "db:migrate:local": "wrangler d1 migrations apply cgs-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cgs-db --remote",
     "db:seed:local": "node scripts/make-seed.mjs && wrangler d1 execute cgs-db --local --file=db/seed/seed.sql",
+    "db:seed:remote": "node scripts/make-seed.mjs && wrangler d1 execute cgs-db --remote --file=db/seed/seed.sql",
     "staff:create": "node scripts/create-staff.mjs",
     "test": "node --import tsx --test tests/*.test.ts"
   },

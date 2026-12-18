@@ -73,7 +73,9 @@ npm run staff:create -- --email you@example.com --name "Your Name" --remote
 npm run deploy
 ```
 
-Do not load the seed into the live database. Before sharing the link, do the Cloudflare security steps in [docs/14-security.md](docs/14-security.md#5-what-dev-must-set-up-in-cloudflare-before-going-live): Cloudflare Access in front of `/staff`, a WAF rate-limit rule, and Bot Fight Mode.
+**Preview with fake data:** `npm run db:seed:remote` loads the same clearly fake families into the Cloudflare database, so you can show the site before real data exists. Run it only on a fresh database after `db:migrate:remote`. Before real families are entered, clear the database (or delete and recreate `cgs-db` and apply the migrations again), so no fake records stay mixed in with real ones.
+
+Never load the seed into a database that holds real families. Before sharing the link, do the Cloudflare security steps in [docs/14-security.md](docs/14-security.md#5-what-dev-must-set-up-in-cloudflare-before-going-live): Cloudflare Access in front of `/staff`, a WAF rate-limit rule, and Bot Fight Mode.
 
 ## Security
 
