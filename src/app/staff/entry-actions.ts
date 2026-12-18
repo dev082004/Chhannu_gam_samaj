@@ -6,7 +6,7 @@ import { audit, inScope, requireStaff } from "@/lib/auth";
 import { approveRequest, createChangeRequest, memberDiff, searchName, type Item } from "@/lib/requests";
 import { REMOVE_REASONS, REQUEST_KINDS } from "@/lib/constants";
 import { normalizeIndianMobile } from "@/lib/format";
-import { date, int, isFamilyCode, isUuid, oneOf, readMember, str } from "@/lib/validate";
+import { date, int, isFamilyCode, isUuid, oneOf, readMember, readNewFamilyCode, readPrevCode, str } from "@/lib/validate";
 import { uuid } from "@/lib/db";
 
 export async function submitEntry(fd: FormData) {
@@ -44,17 +44,19 @@ export async function submitEntry(fd: FormData) {
 
   if (kind === "add_member") {
     const { value, errors } = readMember(fd, "m_");
-    if (errors.length) backTo("bad_input");
+    const prev = readPrevCode(fd, "m_");
+    if (errors.length || prev === null) backTo("bad_input");
     await checkDup(value.full_name_gu, null, family!.id);
-    items.push({ target: "member", action: "insert", payload: value });
+    items.push({ target: "member", action: "insert", payload: prev ? { ...value, previous_member_code: prev } : value });
   } else if (kind === "edit_member" || kind === "remove_member") {
     const mid = str(fd.get("member_id"), 40);
     const m = isUuid(mid) ? await first<Record<string, unknown>>("SELECT * FROM members WHERE id = ? AND family_id = ? AND status = 'active'", mid, family!.id) : null;
     if (!m) backTo("bad_input");
     if (kind === "remove_member") {
       const reason = oneOf(fd.get("reason"), REMOVE_REASONS);
-      if (!reason) backTo("bad_input");
-      items.push({ target: "member", memberId: mid, action: "remove", payload: { reason }, previous: { status: "active" } });
+      const moveTo = reason === "married_out" ? readNewFamilyCode(fd) : "";
+      if (!reason || moveTo === null) backTo("bad_input");
+      items.push({ target: "member", memberId: mid, action: "remove", payload: moveTo ? { reason, new_family_code: moveTo } : { reason }, previous: { status: "active" } });
     } else {
       const { value, errors } = readMember(fd, "m_");
       if (errors.length) backTo("bad_input");
@@ -84,10 +86,11 @@ export async function submitEntry(fd: FormData) {
     for (let n = 1; n <= 6; n++) {
       if (!str(fd.get(`m${n}_full_name_gu`), 120)) continue;
       const { value, errors } = readMember(fd, `m${n}_`);
-      if (errors.length) backTo("bad_input");
+      const prev = readPrevCode(fd, `m${n}_`);
+      if (errors.length || prev === null) backTo("bad_input");
       if (n === 1) value.relation_to_head = "self";
       await checkDup(value.full_name_gu, village!, null);
-      items.push({ target: "member", action: "insert", payload: value });
+      items.push({ target: "member", action: "insert", payload: prev ? { ...value, previous_member_code: prev } : value });
     }
     if (items.length < 2) backTo("bad_input");
   }

@@ -11,6 +11,7 @@ const LABEL: Record<string, FKey> = {
   occupation_detail: "f_occupation_detail", current_city_text: "f_city", work_location: "f_city", mobile: "f_mobile",
   show_in_matrimony: "f_opt_matrimony", blood_donor_opt_in: "f_opt_blood", show_phone: "f_opt_phone",
   village_id: "f_village", zone_id: "f_zone", address_line: "f_address", pincode: "f_pincode",
+  previous_member_code: "f_prev_code", new_family_code: "f_new_family",
 };
 
 export function fieldLabel(f: FT, key: string): string {

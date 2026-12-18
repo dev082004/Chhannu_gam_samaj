@@ -94,7 +94,7 @@ export default async function Entry({ searchParams }: { searchParams: SP }) {
           <input type="hidden" name="code" value={family?.family_code ?? ""} />
           {family && <p className="muted">{s("family")} {num(family.family_code, lang)} · {vName(family.village_id)}</p>}
 
-          {kind === "add_member" && <div className="card"><MemberFields prefix="m_" lang={lang} f={f} villages={vOpts} required /></div>}
+          {kind === "add_member" && <div className="card"><MemberFields prefix="m_" lang={lang} f={f} villages={vOpts} required showPrevCode /></div>}
           {kind === "edit_member" && chosen && (
             <div className="card">
               <input type="hidden" name="member_id" value={chosen.id} />
@@ -108,6 +108,8 @@ export default async function Entry({ searchParams }: { searchParams: SP }) {
               <label htmlFor="reason">{s("reason")}</label>
               <select id="reason" name="reason" required><option value="">{s("choose")}</option>
                 {Object.entries(REMOVE_REASONS).map(([k, v]) => <option key={k} value={k}>{bi(v, lang)}</option>)}</select>
+              <label htmlFor="new_family_code">{f("f_new_family")}</label>
+              <input id="new_family_code" name="new_family_code" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} autoComplete="off" />
             </div>
           )}
           {(kind === "edit_family" || kind === "new_family") && (
@@ -130,7 +132,7 @@ export default async function Entry({ searchParams }: { searchParams: SP }) {
           {kind === "new_family" && [1, 2, 3, 4, 5, 6].map((n) => (
             <details key={n} className="card" open={n === 1}>
               <summary><strong>{n === 1 ? s("head_details") : `${s("member")} ${num(n, lang)}`}</strong></summary>
-              <MemberFields prefix={`m${n}_`} lang={lang} f={f} villages={vOpts} required={n === 1} />
+              <MemberFields prefix={`m${n}_`} lang={lang} f={f} villages={vOpts} required={n === 1} showPrevCode />
             </details>
           ))}
           {paper}

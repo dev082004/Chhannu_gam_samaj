@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireStaff, inScope } from "@/lib/auth";
 import { all, first, run, nowIso } from "@/lib/db";
-import { getLang, bi, num } from "@/lib/i18n";
+import { getLang, bi, num, pickLang } from "@/lib/i18n";
 import { staffT, isSKey } from "@/lib/staff-text";
 import { formsT } from "@/lib/forms-text";
 import { REQUEST_KINDS, REQUEST_STATUS } from "@/lib/constants";
@@ -64,6 +64,26 @@ export default async function RequestView({ params, searchParams }: { params: Pr
     : []) live.set(String(m.id), m);
   const liveFamily = r.family_id ? await first<Record<string, unknown>>("SELECT * FROM families WHERE id = ?", r.family_id) : null;
 
+  // Codes that link this request to another family (marriage or a move), so the admin can check the right person.
+  const links = new Map<string, string>();
+  for (const it of items) {
+    const p = (() => { try { return JSON.parse(it.payload) as Record<string, unknown>; } catch { return {}; } })();
+    const pc = typeof p.previous_member_code === "string" ? p.previous_member_code : "";
+    const nf = typeof p.new_family_code === "string" ? p.new_family_code : "";
+    if (pc && !links.has("m" + pc)) {
+      const m = await first<{ full_name_gu: string; full_name_en: string | null; family_code: string; status: string }>(
+        `SELECT m.full_name_gu, m.full_name_en, f.family_code, m.status FROM members m JOIN families f ON f.id = m.family_id WHERE m.member_code = ?`, pc);
+      links.set("m" + pc, m ? `${pickLang({ n_gu: m.full_name_gu, n_en: m.full_name_en ?? "" }, "n", lang)}, ${s("link_family", { code: num(m.family_code, lang) })}${m.status !== "active" ? ` (${m.status})` : ""}` : s("link_not_found"));
+    }
+    if (nf && !links.has("f" + nf)) {
+      const h = await first<{ full_name_gu: string; full_name_en: string | null }>(
+        `SELECT m.full_name_gu, m.full_name_en FROM families f LEFT JOIN members m ON m.id = f.head_member_id WHERE f.family_code = ? AND f.status = 'active'`, nf);
+      links.set("f" + nf, h ? (h.full_name_gu ? pickLang({ n_gu: h.full_name_gu, n_en: h.full_name_en ?? "" }, "n", lang) : num(nf, lang)) : s("link_not_found"));
+    }
+  }
+  const linkNote = (k: string, v: unknown) =>
+    k === "previous_member_code" ? links.get("m" + String(v)) : k === "new_family_code" ? links.get("f" + String(v)) : undefined;
+
   const e = param(sp.e);
   const ok = param(sp.ok);
   const val = (k: string, v: unknown) => fieldValue(k, v, lang, vName);
@@ -107,9 +127,9 @@ export default async function RequestView({ params, searchParams }: { params: Pr
                   const drift = it.action === "update" && k in prev && String(prev[k] ?? "") !== String(now ?? "");
                   return (
                     <tr key={k}>
-                      <th scope="row">{k === "reason" ? s("reason") : fieldLabel(f, k)}</th>
+                      <th scope="row">{k === "reason" ? s("reason") : k === "previous_member_code" ? s("prev_code_label") : k === "new_family_code" ? s("new_family_label") : fieldLabel(f, k)}</th>
                       <td>{it.action === "insert" ? "—" : val(k, now)}{drift && <div className="small muted">({s("changed_since")})</div>}</td>
-                      <td className={it.action !== "remove" ? "changed" : ""}>{val(k, p[k])}</td>
+                      <td className={it.action !== "remove" ? "changed" : ""}>{val(k, p[k])}{linkNote(k, p[k]) && <div className="small">{linkNote(k, p[k])}</div>}</td>
                     </tr>
                   );
                 })}

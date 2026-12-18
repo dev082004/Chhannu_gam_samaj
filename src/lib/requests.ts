@@ -83,7 +83,7 @@ export function memberDiff(current: Record<string, unknown>, input: MemberInput)
 export const searchName = (gu: string, en: string) => `${gu} ${en}`.toLowerCase().replace(/\s+/g, " ").trim();
 
 // ---------- Approval ----------
-type ApproveResult = { ok: true } | { ok: false; reason: "not_pending" | "version" | "needs_call" | "self" | "invalid" };
+type ApproveResult = { ok: true } | { ok: false; reason: "not_pending" | "version" | "needs_call" | "self" | "invalid" | "old_code" | "new_family_code" };
 
 function pick(src: Record<string, unknown>, keys: readonly string[]) {
   const o: Record<string, unknown> = {};
@@ -207,6 +207,21 @@ export async function approveRequest(
       if (m.relation_to_head === "self" && !headId) headId = id;
       serial++;
       auditRow("insert", "member", id, null, { ...m, member_code: code });
+
+      // Joining from another samaj family (marriage or a move): link the two records and mark the old one moved_out.
+      const prevCode = typeof payload.previous_member_code === "string" ? payload.previous_member_code : "";
+      if (prevCode) {
+        const old = await first<{ id: string; family_id: string; status: string; moved_to_family_id: string | null }>(
+          "SELECT id, family_id, status, moved_to_family_id FROM members WHERE member_code = ?", prevCode);
+        if (!old || old.family_id === familyId) return { ok: false, reason: "old_code" };
+        if (old.status !== "active" && old.status !== "moved_out") return { ok: false, reason: "old_code" };
+        stmts.push({ sql: "UPDATE members SET previous_member_id = ? WHERE id = ?", params: [old.id, id] });
+        stmts.push({ sql: "UPDATE members SET status = 'moved_out', moved_to_family_id = ?, updated_at = ? WHERE id = ?", params: [familyId, now, old.id] });
+        // The old family changed too, so requests prepared against its earlier version must be checked again.
+        stmts.push({ sql: "UPDATE families SET live_version = live_version + 1, updated_at = ? WHERE id = ?", params: [now, old.family_id] });
+        auditRow("update", "member", old.id, { status: old.status, moved_to_family_id: old.moved_to_family_id },
+          { status: "moved_out", moved_to_family_id: familyId, new_member_code: code });
+      }
     }
 
     if (it.target === "member" && it.action === "update" && it.member_id) {
@@ -227,9 +242,20 @@ export async function approveRequest(
     if (it.target === "member" && it.action === "remove" && it.member_id) {
       const reason = String(payload.reason ?? "other");
       const status = reason === "deceased" ? "deceased" : reason === "married_out" || reason === "moved_out" ? "moved_out" : "removed";
+      // Married into another samaj family: remember which one, so the two records can be linked.
+      let movedTo: string | null = null;
+      const newFamilyCode = typeof payload.new_family_code === "string" ? payload.new_family_code : "";
+      if (newFamilyCode) {
+        const nf = await first<{ id: string }>("SELECT id FROM families WHERE family_code = ? AND status = 'active'", newFamilyCode);
+        if (!nf || nf.id === familyId) return { ok: false, reason: "new_family_code" };
+        movedTo = nf.id;
+      }
       // Never a hard delete: the record stays, with a status, and leaves public lists.
-      stmts.push({ sql: "UPDATE members SET status = ?, updated_at = ? WHERE id = ? AND family_id = ?", params: [status, now, it.member_id, familyId] });
-      auditRow("remove", "member", it.member_id, { status: "active" }, { status, reason });
+      stmts.push({
+        sql: "UPDATE members SET status = ?, moved_to_family_id = COALESCE(?, moved_to_family_id), updated_at = ? WHERE id = ? AND family_id = ?",
+        params: [status, movedTo, now, it.member_id, familyId],
+      });
+      auditRow("remove", "member", it.member_id, { status: "active" }, { status, reason, ...(movedTo ? { moved_to_family_id: movedTo, new_family_code: newFamilyCode } : {}) });
     }
   }
 

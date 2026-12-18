@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { str, int, oneOf, isFamilyCode, isMemberCode, isUuid, date, readMember } from "../src/lib/validate";
+import { str, int, oneOf, isFamilyCode, isMemberCode, isUuid, date, readMember, readPrevCode, readNewFamilyCode } from "../src/lib/validate";
 import { normalizeIndianMobile, maskPhone } from "../src/lib/format";
 
 test("str strips control and direction characters and trims to length", () => {
@@ -58,4 +58,15 @@ test("readMember needs a name and a relation, drops unknown values", () => {
   assert.equal(value.gender, null);
   const bad = readMember(new FormData());
   assert.ok(bad.errors.includes("full_name_gu") && bad.errors.includes("relation_to_head"));
+});
+
+test("old member number and new family number are optional but must have the right digits", () => {
+  const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
+  assert.equal(readPrevCode(fd({}), "m_"), "");
+  assert.equal(readPrevCode(fd({ m_previous_member_code: " 4500103 " }), "m_"), "4500103");
+  assert.equal(readPrevCode(fd({ m_previous_member_code: "12ab" }), "m_"), null);
+  assert.equal(readPrevCode(fd({ m_previous_member_code: "45001034" }), "m_"), null);
+  assert.equal(readNewFamilyCode(fd({})), "");
+  assert.equal(readNewFamilyCode(fd({ new_family_code: "55001" })), "55001");
+  assert.equal(readNewFamilyCode(fd({ new_family_code: "5500" })), null);
 });

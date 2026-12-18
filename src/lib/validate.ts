@@ -90,3 +90,19 @@ export function readMember(fd: FormData, prefix = ""): { value: MemberInput; err
     },
   };
 }
+
+/** Optional link to the person's earlier record in another samaj family. "" = none; null = typed but not 7 digits. */
+export function readPrevCode(fd: FormData, prefix = ""): string | null {
+  const raw = String(fd.get(prefix + "previous_member_code") ?? "").trim();
+  if (!raw) return "";
+  const v = raw.replace(/\D/g, "");
+  return isMemberCode(v) ? v : null;
+}
+
+/** Optional family a member married into. "" = none; null = typed but not 5 digits. */
+export function readNewFamilyCode(fd: FormData): string | null {
+  const raw = String(fd.get("new_family_code") ?? "").trim();
+  if (!raw) return "";
+  const v = raw.replace(/\D/g, "");
+  return isFamilyCode(v) ? v : null;
+}

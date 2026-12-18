@@ -165,7 +165,7 @@ export default async function RequestPage({ searchParams }: { searchParams: SP }
           {draft!.kind === "add_member" && (
             <div className="member-box">
               <h2 style={{ marginTop: 0 }}>{f("rq_new_member")}</h2>
-              <MemberFields prefix="m_" lang={lang} f={f} villages={vOpts} required />
+              <MemberFields prefix="m_" lang={lang} f={f} villages={vOpts} required showPrevCode />
             </div>
           )}
           {draft!.kind === "edit_member" && editing && (
@@ -185,6 +185,8 @@ export default async function RequestPage({ searchParams }: { searchParams: SP }
               <select id="reason" name="reason" required>
                 {Object.entries(REMOVE_REASONS).map(([k, v]) => <option key={k} value={k}>{bi(v, lang)}</option>)}
               </select>
+              <label htmlFor="new_family_code">{f("f_new_family")}</label>
+              <input id="new_family_code" name="new_family_code" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} autoComplete="off" />
             </div>
           )}
           {draft!.kind === "edit_family" && (
@@ -223,7 +225,7 @@ export default async function RequestPage({ searchParams }: { searchParams: SP }
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                 <details key={n} className="member-box" open={n <= 2}>
                   <summary><strong>{f("rq_member_n", { n })}{n === 1 ? ` (${bi({ gu: "વડા", en: "head" }, lang)})` : ""}</strong></summary>
-                  <MemberFields prefix={`m${n}_`} lang={lang} f={f} villages={vOpts} required={n === 1} d={n === 1 ? { relation_to_head: "self" } : undefined} />
+                  <MemberFields prefix={`m${n}_`} lang={lang} f={f} villages={vOpts} required={n === 1} d={n === 1 ? { relation_to_head: "self" } : undefined} showPrevCode />
                 </details>
               ))}
             </>

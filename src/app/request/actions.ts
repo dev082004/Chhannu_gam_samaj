@@ -8,7 +8,7 @@ import { sessionSecret } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { first } from "@/lib/db";
 import { readDraft, saveDraft, clearDraft, type Draft } from "@/lib/draft";
-import { int, oneOf, str, isFamilyCode, readMember, isUuid } from "@/lib/validate";
+import { int, oneOf, str, isFamilyCode, readMember, isUuid, readPrevCode, readNewFamilyCode } from "@/lib/validate";
 import { normalizeIndianMobile } from "@/lib/format";
 import { allow } from "@/lib/ratelimit";
 import { ipHash } from "@/lib/request-info";
@@ -101,8 +101,9 @@ export async function submitRequest(fd: FormData) {
   const items: Item[] = [];
   if (draft.kind === "add_member") {
     const { value, errors } = readMember(fd, "m_");
-    if (errors.length) back("rq_fix_errors");
-    items.push({ target: "member", action: "insert", payload: value });
+    const prev = readPrevCode(fd, "m_");
+    if (errors.length || prev === null) back("rq_fix_errors");
+    items.push({ target: "member", action: "insert", payload: prev ? { ...value, previous_member_code: prev } : value });
   } else if (draft.kind === "edit_member" || draft.kind === "remove_member") {
     const code = str(fd.get("member_code"), 7);
     const m = await first<Record<string, unknown>>(
@@ -110,8 +111,9 @@ export async function submitRequest(fd: FormData) {
     if (!m) back("rq_fix_errors");
     if (draft.kind === "remove_member") {
       const reason = oneOf(fd.get("reason"), REMOVE_REASONS);
-      if (!reason) back("rq_fix_errors");
-      items.push({ target: "member", memberId: String(m!.id), action: "remove", payload: { reason }, previous: { status: "active" } });
+      const moveTo = reason === "married_out" ? readNewFamilyCode(fd) : "";
+      if (!reason || moveTo === null) back("rq_fix_errors");
+      items.push({ target: "member", memberId: String(m!.id), action: "remove", payload: moveTo ? { reason, new_family_code: moveTo } : { reason }, previous: { status: "active" } });
     } else {
       const { value, errors } = readMember(fd, "m_");
       if (errors.length) back("rq_fix_errors");
@@ -144,9 +146,10 @@ export async function submitRequest(fd: FormData) {
     for (let n = 1; n <= 8; n++) {
       if (!str(fd.get(`m${n}_full_name_gu`), 120)) continue;
       const { value, errors } = readMember(fd, `m${n}_`);
-      if (errors.length) back("rq_fix_errors");
+      const prev = readPrevCode(fd, `m${n}_`);
+      if (errors.length || prev === null) back("rq_fix_errors");
       if (n === 1) value.relation_to_head = "self";
-      items.push({ target: "member", action: "insert", payload: value });
+      items.push({ target: "member", action: "insert", payload: prev ? { ...value, previous_member_code: prev } : value });
     }
     if (items.length < 2) back("rq_fix_errors");
   }

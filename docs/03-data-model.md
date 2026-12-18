@@ -266,7 +266,11 @@ How codes are given out:
 
 Limits that follow from the format: 99 villages, 999 families per village and 99 members per family. The approval step refuses to go past them and shows an error instead of wrapping round. With 96 villages and about 60,000 members this fits, but a large village with more than 999 families over the years would need a wider format (for example 8 digits) before it reaches the limit.
 
-**Marriage or moving to another family (proposed, needs Dev's decision):** the person gets a new record and a new code in the new family. The old record stays, marked `moved_out`, with `moved_to_family_id` pointing to the new family, so history and old printed forms still make sense. The other option is to keep one code for life, but then the code no longer says which family the person is in.
+**Marriage or moving to another family (decided by Dev, Dec 18):** the person gets a new record and a new code in the new family. The old record stays, marked `moved_out`, so history and old printed forms still make sense. How it works:
+- When a family adds the person (or a new family lists them), the form has an optional box for their old 7-digit member number. On approval the new record gets `previous_member_id` (the old record) and the old record gets `status = 'moved_out'` and `moved_to_family_id` (the new family). The old family's version number goes up, so any request prepared against it is checked again.
+- When the old family reports the person as "married into another family", it may give the new family's 5-digit number, which fills `moved_to_family_id`.
+- The review page shows the name and family behind each number, so the admin can check it is the right person. A number that does not exist, or points to the same family, stops the approval with a message.
+- Migration `0004_member_moves.sql` adds `members.previous_member_id`.
 
 ## 4. Public views (what search can see)
 

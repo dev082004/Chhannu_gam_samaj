@@ -9,6 +9,8 @@ type Opt = { id: number; name: string };
 export function MemberFields(props: {
   prefix?: string; lang: Lang; f: FT; villages: Opt[]; d?: Partial<MemberInput>; required?: boolean; errors?: string[];
   showOptIns?: boolean;
+  /** Shows the "old member number" box, for a person joining this family from another samaj family. */
+  showPrevCode?: boolean;
 }) {
   const p = props.prefix ?? "";
   const d = props.d ?? {};
@@ -57,6 +59,10 @@ export function MemberFields(props: {
         <input id={p + "current_city_text"} name={p + "current_city_text"} defaultValue={d.current_city_text ?? ""} maxLength={80} /></div>
       <div><label htmlFor={p + "mobile"}>{props.f("f_mobile")}</label>
         <input id={p + "mobile"} name={p + "mobile"} type="tel" inputMode="tel" defaultValue={d.mobile ?? ""} maxLength={20} autoComplete="off" {...err("mobile")} /></div>
+      {props.showPrevCode && (
+        <div style={{ gridColumn: "1 / -1" }}><label htmlFor={p + "previous_member_code"}>{props.f("f_prev_code")}</label>
+          <input id={p + "previous_member_code"} name={p + "previous_member_code"} inputMode="numeric" pattern="[0-9]{7}" maxLength={7} autoComplete="off" {...err("previous_member_code")} /></div>
+      )}
       {props.showOptIns !== false && (
         <div style={{ gridColumn: "1 / -1" }}>
           <label className="check"><input type="checkbox" name={p + "show_in_matrimony"} defaultChecked={!!d.show_in_matrimony} /> {props.f("f_opt_matrimony")}</label>
