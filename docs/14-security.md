@@ -54,10 +54,12 @@ Set for every page in `next.config.ts`: a Content Security Policy (scripts only 
 
 ## 6. Known gaps (not yet done)
 
+- A lost admin password or authenticator is reset from the command line only (`npm run staff:create -- --email … --reset [--reset-2fa] --remote`), which needs access to the Cloudflare account. This is deliberate: there is no "forgot password" email link to abuse.
+
 - The Content Security Policy allows inline scripts and styles (`'unsafe-inline'`) because Next.js needs them without a per-request nonce. Moving to a nonce needs middleware, which is still experimental on Cloudflare. Low risk today because no user text is rendered as HTML.
 - Someone who knows an admin's email can lock that account for 15 minutes by typing wrong passwords. Cloudflare Access (step 3) removes this.
-- If an image upload succeeds but another field in the same form is invalid, the image stays in R2 unused. Harmless, but takes space.
+- If an image upload succeeds but another field in the same form is invalid, the image stays in R2 unused. Harmless, but takes space. (Photos removed in the editor, and photos of a deleted event, are deleted from R2.)
 - The temporary password for a new staff member can be shown again for 2 minutes by reloading the Staff page.
 - An executive with no villages chosen covers all villages. Choose villages for each executive.
-- Not built yet: member export for admins (ADM-11), merging or moving a member between families (ADM-12), two-admin approval for removals, editing program contacts.
+- Not built yet: member export for admins (ADM-11), merging or moving a member between families (ADM-12), two-admin approval for removals.
 - No automated penetration test has been run. The checks done are listed in the commit history and the test files (`tests/`), plus manual probes of SQL and script injection, cross-site posts, upload tricks and role limits.

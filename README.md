@@ -73,6 +73,26 @@ npm run staff:create -- --email you@example.com --name "Your Name" --remote
 npm run deploy
 ```
 
+**Updating the live site** after a new push: `git pull`, `npm install`, `npm run db:migrate:remote`, `npm run deploy`. Data changes always come as migrations, so the seed is never run again.
+
+**Admin sign-in:** there is no default admin password. Your admin login is the email you gave `staff:create`, with the temporary password it printed once. To add another admin or a volunteer:
+
+```bash
+npm run staff:create -- --email someone@example.com --name "Their Name" --remote                    # admin
+npm run staff:create -- --email someone@example.com --name "Their Name" --role executive --remote   # village volunteer
+```
+
+Lost the password, or locked out? Give the account a new temporary password (it also unlocks it and signs it out everywhere). Add `--reset-2fa` if the phone with the authenticator app is lost too; the app is then set up again at the next sign-in:
+
+```bash
+npm run staff:create -- --email you@example.com --reset --remote
+npm run staff:create -- --email you@example.com --reset --reset-2fa --remote
+```
+
+This needs `wrangler login` to the Cloudflare account, so it works even when no admin can sign in. Every reset is written to the History page. Admins can also add staff from the Staff page once signed in.
+
+**Managing content:** signed-in admins edit everything shown on the public site from **Content**: events (with their photo gallery), programs (with their contact people), home page photos, village representatives, villages (turn a village on or off), zones and the site text such as the About paragraph. A new event or program opens on its own page, where photos or contacts are added. Removing a photo, or an event with photos, also deletes the uploaded files.
+
 **Preview with fake data:** `npm run db:seed:remote` loads the same clearly fake families into the Cloudflare database, so you can show the site before real data exists. Run it only on a fresh database after `db:migrate:remote`. Before real families are entered, clear the database (or delete and recreate `cgs-db` and apply the migrations again), so no fake records stay mixed in with real ones.
 
 Never load the seed into a database that holds real families. Before sharing the link, do the Cloudflare security steps in [docs/14-security.md](docs/14-security.md#5-what-dev-must-set-up-in-cloudflare-before-going-live): Cloudflare Access in front of `/staff`, a WAF rate-limit rule, and Bot Fight Mode.
