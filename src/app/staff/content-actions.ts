@@ -1,10 +1,10 @@
 "use server";
 /** Saves and deletes site content (events, programs, photos, villages, representatives, site text). Admins only. */
 import { redirect } from "next/navigation";
-import { batch, first, run, uuid } from "@/lib/db";
+import { all, batch, first, run, uuid } from "@/lib/db";
 import { audit, requireStaff } from "@/lib/auth";
-import { ENTITIES, isEntity, type Entity, type Field } from "@/lib/content-config";
-import { storeImage } from "@/lib/media";
+import { ENTITIES, childrenOf, isEntity, type Entity, type Field } from "@/lib/content-config";
+import { removeImage, storeImage } from "@/lib/media";
 import { normalizeIndianMobile } from "@/lib/format";
 import { date, int, isUuid, oneOf, str } from "@/lib/validate";
 
@@ -46,6 +46,20 @@ async function readField(f: Field, fd: FormData, folder: string): Promise<{ ok: 
   }
 }
 
+/** Uploaded photos that no row uses any more are deleted from storage, so old files don't pile up. */
+async function dropUnusedImages(paths: Val[]) {
+  for (const p of new Set(paths.filter((x): x is string => typeof x === "string" && x.startsWith("/media/")))) {
+    let used = false;
+    for (const ent of Object.values(ENTITIES)) {
+      for (const f of ent.fields.filter((x) => x.type === "image")) {
+        if (await first(`SELECT 1 FROM ${ent.table} WHERE ${f.name} = ? LIMIT 1`, p)) { used = true; break; }
+      }
+      if (used) break;
+    }
+    if (!used) { try { await removeImage(p); } catch { /* the row change already went through; a leftover file is harmless */ } }
+  }
+}
+
 export async function saveContent(fd: FormData) {
   const me = await requireStaff({ role: "admin" });
   const e = str(fd.get("entity"), 40);
@@ -57,19 +71,29 @@ export async function saveContent(fd: FormData) {
   const before = isNew ? null : await first<Record<string, Val>>(`SELECT * FROM ${ent.table} WHERE ${ent.key} = ?`, id);
   if (!isNew && !before) redirect(`/staff/content?e=${e}`);
 
+  // A part (photo, contact) belongs to one parent row; the parent never changes after it is added.
+  let parentId: string | null = null;
+  if (ent.parent) {
+    const pent = ENTITIES[ent.parent.entity];
+    parentId = isNew ? (isUuid(str(fd.get("parent"), 40)) ? str(fd.get("parent"), 40) : null) : String(before![ent.parent.col]);
+    if (!parentId || !(await first(`SELECT 1 FROM ${pent.table} WHERE ${pent.key} = ?`, parentId))) redirect("/staff/content");
+  }
+  const done = ent.parent ? `/staff/content/${ent.parent.entity}/${parentId}?ok=updated_ok` : `/staff/content?e=${e}&ok=updated_ok`;
+
   const values: Record<string, Val> = {};
   const bad: string[] = [];
   for (const f of ent.fields) {
     const r = await readField(f, fd, ent.table);
     if (!r.ok) bad.push(f.name); else values[f.name] = r.value;
   }
-  const back = isNew ? `/staff/content/${e}/new` : `/staff/content/${e}/${encodeURIComponent(String(id))}`;
-  if (bad.length) redirect(`${back}?bad=${encodeURIComponent(bad.join(","))}`);
+  const back = isNew ? `/staff/content/${e}/new${parentId ? `?parent=${parentId}&` : "?"}` : `/staff/content/${e}/${encodeURIComponent(String(id))}?`;
+  if (bad.length) redirect(`${back}bad=${encodeURIComponent(bad.join(","))}`);
   if ("slug" in values) {
     const clash = await first(`SELECT 1 FROM ${ent.table} WHERE slug = ? AND id <> ?`, values.slug, id ?? "");
-    if (clash) redirect(`${back}?bad=slug`);
+    if (clash) redirect(`${back}bad=slug`);
   }
 
+  if (isNew && ent.parent) values[ent.parent.col] = parentId;
   const cols = Object.keys(values);
   const hasUpdated = ["events", "programs"].includes(ent.table);
   let newId = id;
@@ -87,10 +111,13 @@ export async function saveContent(fd: FormData) {
         ...cols.map((c) => values[c]), id);
     }
   } catch {
-    redirect(`${back}?bad=save`);
+    redirect(`${back}bad=save`);
   }
   await audit({ actor: me, action: isNew ? "content_created" : "content_updated", entity: ent.table, entityId: String(newId), before, after: values });
-  redirect(`/staff/content?e=${e}&ok=updated_ok`);
+  if (before) await dropUnusedImages(ent.fields.filter((f) => f.type === "image" && before[f.name] !== values[f.name]).map((f) => before[f.name]));
+  // A new event or program opens on its own page, so photos or contacts can be added straight away.
+  if (isNew && childrenOf(e).length) redirect(`/staff/content/${e}/${encodeURIComponent(String(newId))}?ok=updated_ok`);
+  redirect(done);
 }
 
 export async function deleteContent(fd: FormData) {
@@ -103,9 +130,22 @@ export async function deleteContent(fd: FormData) {
   const before = await first<Record<string, Val>>(`SELECT * FROM ${ent.table} WHERE ${ent.key} = ?`, id);
   if (!before) redirect(`/staff/content?e=${e}`);
   const stmts = [{ sql: `DELETE FROM ${ent.table} WHERE ${ent.key} = ?`, params: [id] as Val[] }];
-  if (ent.table === "events") stmts.unshift({ sql: "DELETE FROM event_photos WHERE event_id = ?", params: [id] });
-  if (ent.table === "programs") stmts.unshift({ sql: "DELETE FROM program_contacts WHERE program_id = ?", params: [id] });
+  // Deleting an event or program also deletes its parts (photos, contacts).
+  for (const c of childrenOf(e)) {
+    const ch = ENTITIES[c];
+    stmts.unshift({ sql: `DELETE FROM ${ch.table} WHERE ${ch.parent!.col} = ?`, params: [id] });
+  }
+  const images: Val[] = ent.fields.filter((f) => f.type === "image").map((f) => before[f.name]);
+  for (const c of childrenOf(e)) {
+    const ch = ENTITIES[c];
+    const imgCols = ch.fields.filter((f) => f.type === "image").map((f) => f.name);
+    if (imgCols.length) {
+      const rows = await all<Record<string, Val>>(`SELECT ${imgCols.join(", ")} FROM ${ch.table} WHERE ${ch.parent!.col} = ?`, id);
+      for (const r of rows) images.push(...imgCols.map((k) => r[k]));
+    }
+  }
   await batch(stmts);
   await audit({ actor: me, action: "content_deleted", entity: ent.table, entityId: String(id), before });
-  redirect(`/staff/content?e=${e}&ok=deleted`);
+  await dropUnusedImages(images);
+  redirect(ent.parent ? `/staff/content/${ent.parent.entity}/${String(before[ent.parent.col])}?ok=deleted` : `/staff/content?e=${e}&ok=deleted`);
 }

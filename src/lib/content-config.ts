@@ -9,6 +9,9 @@ export type Field = { name: string; label: Bi; type: FieldType; required?: boole
 export type Entity = {
   table: string; label: Bi; key: "id" | "key"; idKind: "uuid" | "int" | "text"; titleCol: string; order: string;
   canCreate: boolean; canDelete: boolean; fields: Field[];
+  /** Set for parts that belong to one row of another entity (an event's photos, a program's contacts).
+   *  They are added and edited from the parent's page, never listed on their own. */
+  parent?: { entity: string; col: string };
 };
 
 const L = (gu: string, en: string): Bi => ({ gu, en });
@@ -55,6 +58,25 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "show_on_home", label: L("હોમ પેજ પર", "On home page"), type: "bool" },
     ],
   },
+  event_photos: {
+    table: "event_photos", label: L("કાર્યક્રમના ફોટા", "Event photos"), key: "id", idKind: "uuid", titleCol: "caption_gu", order: "sort_order", canCreate: true, canDelete: true,
+    parent: { entity: "events", col: "event_id" },
+    fields: [
+      { name: "path", label: L("ફોટો", "Photo"), type: "image", required: true },
+      ...both("caption", "લખાણ", "Caption"),
+      { name: "sort_order", label: L("ક્રમ", "Order"), type: "int", min: 0, maxInt: 999 },
+    ],
+  },
+  program_contacts: {
+    table: "program_contacts", label: L("યોજનાના સંપર્ક", "Program contacts"), key: "id", idKind: "uuid", titleCol: "name_gu", order: "sort_order", canCreate: true, canDelete: true,
+    parent: { entity: "programs", col: "program_id" },
+    fields: [
+      ...both("name", "નામ", "Name", "text", 120, true),
+      ...both("role", "હોદ્દો", "Role", "text", 120),
+      { name: "phone", label: L("ફોન (જાહેર)", "Phone (public)"), type: "phone" },
+      { name: "sort_order", label: L("ક્રમ", "Order"), type: "int", min: 0, maxInt: 99 },
+    ],
+  },
   carousel_slides: {
     table: "carousel_slides", label: L("હોમ પેજ ફોટા", "Home page photos"), key: "id", idKind: "uuid", titleCol: "caption_gu", order: "sort_order", canCreate: true, canDelete: true,
     fields: [
@@ -66,7 +88,7 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   representatives: {
-    table: "representatives", label: L("ગામના પ્રતિનિધિ", "Village representatives"), key: "id", idKind: "uuid", titleCol: "name_gu", order: "village_id, sort_order", canCreate: true, canDelete: false,
+    table: "representatives", label: L("ગામના પ્રતિનિધિ", "Village representatives"), key: "id", idKind: "uuid", titleCol: "name_gu", order: "village_id, sort_order", canCreate: true, canDelete: true,
     fields: [
       { name: "village_id", label: L("ગામ", "Village"), type: "village", required: true },
       { name: "zone_id", label: L("વિભાગ નંબર (હોય તો)", "Zone number (if any)"), type: "int", min: 1, maxInt: 99999 },
@@ -79,7 +101,7 @@ export const ENTITIES: Record<string, Entity> = {
     ],
   },
   villages: {
-    table: "villages", label: L("ગામો", "Villages"), key: "id", idKind: "int", titleCol: "name_gu", order: "id", canCreate: false, canDelete: false,
+    table: "villages", label: L("ગામો", "Villages"), key: "id", idKind: "int", titleCol: "name_gu", order: "is_active DESC, id", canCreate: false, canDelete: false,
     fields: [
       ...both("name", "નામ", "Name", "text", 80, true),
       { name: "is_active", label: L("સક્રિય", "Active"), type: "bool" },
@@ -102,3 +124,6 @@ export const ENTITIES: Record<string, Entity> = {
 };
 
 export const isEntity = (e: string): e is keyof typeof ENTITIES => Object.prototype.hasOwnProperty.call(ENTITIES, e);
+
+/** Entities whose rows are parts of a row of `entity` (shown on its edit page). */
+export const childrenOf = (entity: string) => Object.entries(ENTITIES).filter(([, v]) => v.parent?.entity === entity).map(([k]) => k);

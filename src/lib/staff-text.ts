@@ -130,6 +130,7 @@ const S = {
   can_manage_admins: ["એડમિન ઉમેરી શકે", "Can manage admins"],
   active: ["ચાલુ", "Active"],
   inactive: ["બંધ", "Inactive"],
+  none_yet: ["હજી કંઈ નથી.", "Nothing yet."],
   deactivate: ["બંધ કરો", "Deactivate"],
   activate: ["ચાલુ કરો", "Activate"],
   reset_password: ["કામચલાઉ પાસવર્ડ આપો", "Set a temporary password"],

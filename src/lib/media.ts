@@ -2,7 +2,7 @@
 import { getEnv } from "./env";
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-export const MEDIA_KEY = /^(events|programs|carousel_slides|representatives)\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+export const MEDIA_KEY = /^(events|event_photos|programs|carousel_slides|representatives)\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 export const MEDIA_TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 function sniff(b: Uint8Array): "jpg" | "png" | "webp" | null {
@@ -22,4 +22,12 @@ export async function storeImage(folder: string, file: File): Promise<string | n
   if (!MEDIA_KEY.test(key)) return null;
   await (await getEnv()).MEDIA.put(key, bytes, { httpMetadata: { contentType: MEDIA_TYPES[ext] } });
   return `/media/${key}`;
+}
+
+/** Deletes an uploaded photo from R2. Only paths this site made (/media/...) are touched. */
+export async function removeImage(path: string): Promise<void> {
+  if (!path.startsWith("/media/")) return;
+  const key = path.slice("/media/".length);
+  if (!MEDIA_KEY.test(key)) return;
+  await (await getEnv()).MEDIA.delete(key);
 }

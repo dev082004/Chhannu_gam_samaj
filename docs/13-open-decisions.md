@@ -20,7 +20,6 @@ Questions for Dev and the samaj's office bearers. Each has a recommended answer 
 | D14 | Custom domain for the samaj? | Yes, if the trust can own it | [11](11-deployment-and-maintenance.md) |
 | D15 | Who is the named privacy/grievance contact on the website? | An office bearer, not Dev personally | [08 §8](08-privacy-and-consent.md#8-rights-and-requests) |
 | D16 | Which 48 villages are active, and what happens to families registered in the 48 inactive villages: move them to an active village, or keep them under their old village (shown only by family code and name search)? | Keep all 96 on record; samaj to give the active list and say, for each inactive village, which active village its families now belong to | [03](03-data-model.md#31-places), VIL-1 |
-| D17 | Should the map show only the 48 active villages, or the original 96 with inactive ones greyed out (to show the samaj's history)? | Only the 48 active, with a small note that the samaj was formed by 96 villages | HOME-5, [02 §6.3](02-ux-and-information-architecture.md#63-villages-and-representatives) |
 
 ## Decided
 
@@ -29,3 +28,5 @@ Questions for Dev and the samaj's office bearers. Each has a recommended answer 
 | D18 | Member ID format | 7 digits: 2-digit village, 3-digit family, 2-digit member. Never reused. (Dev, Dec 18) | [03 §3a](03-data-model.md#3a-member-and-family-ids-as-built) |
 | D19 | What happens to a member's code after marriage or a move to another samaj family? | A new record and new code in the new family; the old record stays as `moved_out` and the two are linked. (Dev, Dec 18) | [03 §3a](03-data-model.md#3a-member-and-family-ids-as-built) |
 | D20 | Verification by WhatsApp | Not built for now; the representative call-back is used. (Dev, Dec 18) | [05](05-identity-verification.md) |
+| D17 | Show the 48 active villages or the original 96? | Only the 48 active, everywhere on the public site, with no mention of the 96. Inactive villages stay in the database, turned off, so older records keep their names. (Dev, Dec 18) | HOME-5, [02 §6.3](02-ux-and-information-architecture.md#63-villages-and-representatives) |
+| D21 | Who manages events, programs and other site content? | Admins, from the Content page: create, edit and delete every event (with photos) and program (with contacts), home photos, representatives, villages and site text. (Dev, Dec 18) | [04](04-roles-and-permissions.md), [README](../README.md) |
