@@ -14,7 +14,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply cgs-db --remote",
     "db:seed:local": "node scripts/make-seed.mjs && wrangler d1 execute cgs-db --local --file=db/seed/seed.sql",
     "staff:create": "node scripts/create-staff.mjs",
-    "test": "node --test tests/"
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -29,6 +29,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "tsx": "^4.23.16",
     "typescript": "^5.9",
     "wrangler": "4.176.0"
   }
