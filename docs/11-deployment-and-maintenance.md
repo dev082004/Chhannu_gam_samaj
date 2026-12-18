@@ -12,7 +12,7 @@ GitHub Pages / Cloudflare Pages deploys `main` to production and every pull requ
 
 ## 2. One-time setup
 
-1. **Supabase:** create `samaj-staging` and `samaj-prod` projects (Mumbai region). Run migrations with the Supabase CLI (`supabase db push`). Load the 96 villages, talukas and zones seed.
+1. **Supabase:** create `samaj-staging` and `samaj-prod` projects (Mumbai region). Run migrations with the Supabase CLI (`supabase db push`). Load the villages seed (96 villages, 48 marked active), talukas and zones.
 2. **Auth:** turn off public sign-ups; set password rules; turn on TOTP second factor; create the first admin.
 3. **Edge Functions:** deploy (`supabase functions deploy`), set secrets: OTP provider key, token signing secret, Turnstile secret.
 4. **SMS/OTP:** pick a provider; complete DLT registration (principal entity, sender ID, Gujarati + English OTP templates). Test delivery on Jio, Airtel, Vi and BSNL numbers.

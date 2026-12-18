@@ -133,7 +133,7 @@ Only one card is expanded at a time on phones. The card uses a native `<details>
 
 ### 6.3 Villages and representatives
 
-- The map image is the samaj's own map of 96 villages. It opens in a zoomable viewer; numbered markers can be overlaid using `villages.map_x/map_y` (could-have).
+- The map image is the samaj's own map of the 48 active villages (or the original 96 map with inactive villages greyed out; see [13](13-open-decisions.md)). It opens in a zoomable viewer; numbered markers can be overlaid using `villages.map_x/map_y` (could-have).
 - The selector is a searchable list: typing *ભ* or *bh* shows every village whose Gujarati or English name starts that way. Big towns show a second step: *તમારો ઝોન પસંદ કરો*, each zone with its area description in words (for example, the roads or societies it covers). Names shown in the wireframes in this document are samples.
 - The result card shows each representative: photo or initials, name, role, Call and WhatsApp buttons. If a village has none yet, it shows the samaj office contact.
 
@@ -232,8 +232,8 @@ Mirrors the paper form so executives can copy row by row.
 
 ## 9. Content the samaj needs to provide
 
-- Logo, 5–6 good photos, the 96-village map image (high resolution).
-- List of villages with talukas, which towns have zones, zone boundaries in words.
+- Logo, 5–6 good photos, the map image of the 48 active villages (high resolution).
+- List of all 96 villages with talukas, which 48 are active, which towns have zones, zone boundaries in words.
 - Representatives with consent to show their numbers.
 - Programs: full details in Gujarati (English optional).
 - About text, office contact, privacy contact person.

@@ -11,7 +11,7 @@ This document says what the website is for, who will use it, and what each page 
 
 ## 1. Why the website exists
 
-The samaj is made of **96 villages** (છન્નુ = ninety-six). Today, news about events, the samaj's welfare programs and each family's details travel by word of mouth, WhatsApp forwards and paper forms (the *કૌટુંબિક માહિતી પત્રક*, see [03 · Data model](03-data-model.md#1-the-paper-form)).
+The samaj was formed by **96 villages** (છન્નુ = ninety-six), and today **48 of them are active**. The website works with the 48 active villages and keeps the other 48 on record for history, native-village (vatan) and maternal-village (mosal) details. Today, news about events, the samaj's welfare programs and each family's details travel by word of mouth, WhatsApp forwards and paper forms (the *કૌટુંબિક માહિતી પત્રક*, see [03 · Data model](03-data-model.md#1-the-paper-form)).
 
 The website gives every member family one place to:
 
@@ -71,7 +71,7 @@ flowchart TD
 3. **Photo carousel:** 5–6 photos of samaj events, swipeable, auto-advancing, with pause, dots and captions.
 4. **Events:** 2–3 **upcoming** events, then 2–3 **past** events or meetings, each as a small card with date, title and place. A **“બધા કાર્યક્રમો જુઓ” (See all events)** button opens the Events page.
 5. **Programs:** 1–2 program cards (for example *ઉચ્ચ શિક્ષણ માટે આર્થિક સહાય*, financial support for higher education). Each card shows a short summary and can be **expanded in place** to show eligibility, benefits, how to apply, documents needed, deadline and contact. **“બધી યોજનાઓ જુઓ” (See all programs)** opens the Programs page.
-6. **Villages map:** one image of the map of all 96 villages. Under it, a **village selector**. Picking a village shows its representative(s); for a big town, the user first picks a **zone** and sees that zone's representative. Each representative shows name, photo (optional), and **Call** and **WhatsApp** buttons.
+6. **Villages map:** one image of the map of the 48 active villages. Under it, a **village selector**. Picking a village shows its representative(s); for a big town, the user first picks a **zone** and sees that zone's representative. Each representative shows name, photo (optional), and **Call** and **WhatsApp** buttons.
 7. **Member list preview:** a short table (about 10 family heads) with limited columns (name, village, number of members). **“આખી યાદી જુઓ” (See full list)** opens the Member directory.
 8. **Add or update family details:** a short call-to-action under the member preview that starts the add / edit / remove request flow (section 4.6).
 9. **Footer:** contact, about the samaj, privacy note, and a small *Admin / Executive login* link.
@@ -86,7 +86,7 @@ All welfare programs (education support, medical help, felicitation, scholarship
 
 ### 4.4 Villages and representatives
 
-The same map and selector as the home page, plus a list of all 96 villages grouped by taluka. Village and zone data and representatives are **static content** edited by an admin, not entered by the public.
+The same map and selector as the home page, plus a list of the 48 active villages grouped by taluka. Inactive villages do not appear in the selector or the map. Village and zone data and representatives are **static content** edited by an admin, not entered by the public.
 
 ### 4.5 Member directory
 
@@ -131,7 +131,7 @@ A first version of the site already exists (built on 2026-12-14, kept in the pro
 | --- | --- | --- |
 | Members | One flat table of individuals (name, father's name, birth year, village, location, blood group) | Families with a family ID and head, members linked to the family, all paper-form fields |
 | Events vs programs | "Programs" meant events | **Events** (meetings, festivals) and **Programs** (welfare schemes) are separate |
-| Villages | Free text village | 96 villages as a fixed list, zones for big towns, representatives, map |
+| Villages | Free text village | Fixed list of the 96 original villages with 48 marked active, zones for big towns, representatives, map |
 | Who can change data | Anyone sends a request with a consent tick | Phone check of the requester, then admin approval; executives with login for bulk entry |
 | Roles | Admin only | Public, executive, admin |
 | Audit | `reviewed_by` on a request | Full change history with requester, verifier, approving admin and before/after values |
@@ -142,7 +142,7 @@ A first version of the site already exists (built on 2026-12-14, kept in the pro
 
 | Gujarati | English | Meaning here |
 | --- | --- | --- |
-| સમાજ (samaj) | community | The 96-village Kadva Patidar community |
+| સમાજ (samaj) | community | The Kadva Patidar community of originally 96 villages, 48 active today |
 | કુટુંબ / પરિવાર | family | One household on one paper form |
 | કુટુંબના વડા (vada) | head of family | The first row of the form; the family is listed under this person |
 | વતન (vatan) | native village | The family's ancestral village |

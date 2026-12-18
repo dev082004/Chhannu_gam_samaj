@@ -26,6 +26,8 @@ Behaviour:
 - Names match in Gujarati or English, partially and with small spelling differences (trigram similarity), so *પટેલ રમેશ*, *રમેશભાઈ*, *Ramesh* and *Rameshbhai* all find Rameshbhai Patel. Suffixes like *ભાઈ*, *બેન*, *કુમાર* are ignored when matching.
 - Page size 25 families; "load more".
 
+**Villages in filters.** Village filters list only the 48 active villages. Native village (vatan) and maternal village (mosal) filters list all 96, since older family links still point to inactive villages.
+
 **Gujarati / English matching.** Each member stores `full_name_gu` and `full_name_en`. When English is missing, a transliteration is generated at approval time (rule-based Gujarati→Latin, e.g. using an ITRANS-style table) and stored in a hidden `search_name_latin` column, so English queries still match. Village names have curated English names.
 
 ## 2. Matrimony-style search (સગપણ શોધ)
@@ -38,7 +40,7 @@ Behaviour:
 | Age from – to | two dropdowns (18–60) | computed from `birth_date` / `birth_year` |
 | Marital status | chips; default *અપરણિત* (unmarried) | `marital_status` |
 | Education: at least / exactly | dropdown of levels | `education_level` (ordered list) |
-| Village (family's samaj village) | searchable dropdown, multi-select | `families.village_id` |
+| Village (family's samaj village) | searchable dropdown of the 48 active villages, multi-select | `families.village_id` |
 | Native village (vatan) | searchable dropdown | `vatan_village_id` |
 | Maternal village (mosal) | searchable dropdown | `mosal_village_id` |
 | Exclude same vatan as… (optional) | village dropdown | `vatan_village_id <> x` |

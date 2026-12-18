@@ -1,6 +1,6 @@
 # Channu Gam Samaj website · Documentation
 
-User specification and full SDLC documents for the website of **શ્રી છન્નુ ગામ કડવા પાટીદાર કેળવણી સંસ્થા, ભરૂચ** (Channu Gam Samaj, 96 villages).
+User specification and full SDLC documents for the website of **શ્રી છન્નુ ગામ કડવા પાટીદાર કેળવણી સંસ્થા, ભરૂચ** (Channu Gam Samaj: originally 96 villages, 48 active today).
 
 **Status:** draft v0.1 for review · 2026-12-18
 
@@ -30,7 +30,7 @@ User specification and full SDLC documents for the website of **શ્રી છ
 
 ## Source of requirements
 
-- Dev's requirements message of 2026-12-18 (landing page order, events, programs, 96-village map and representatives, member list, no-login add/edit/remove, admin approval, executive data entry, village/matrimony/blood search).
+- Dev's requirements message of 2026-12-18 (landing page order, events, programs, village map (48 active villages) and representatives, member list, no-login add/edit/remove, admin approval, executive data entry, village/matrimony/blood search).
 - The paper form **કૌટુંબિક માહિતી પત્રક** (family information form), mapped field by field in [03](03-data-model.md#1-the-paper-form).
 - The first draft site built on 2026-12-14 (not yet in this repository), compared in [00 §6](00-user-spec.md#6-how-this-differs-from-the-first-draft-site).
 

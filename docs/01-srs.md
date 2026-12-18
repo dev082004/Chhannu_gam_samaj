@@ -9,7 +9,7 @@ Priorities use MoSCoW: **M** must, **S** should, **C** could, **W** won't in ver
 
 ## 1. Scope
 
-A public, bilingual (Gujarati default, English) website for the 96-village Channu Gam Samaj, with:
+A public, bilingual (Gujarati default, English) website for the Channu Gam Samaj (originally 96 villages, 48 active today), with:
 
 - information pages (home, events, programs, villages and representatives),
 - a family-based member directory with search, matrimony-style search and blood-group search,
@@ -52,7 +52,7 @@ Details: [04 · Roles and permissions](04-roles-and-permissions.md).
 | HOME-2 | Carousel: 3–6 admin-managed slides, swipe on touch, arrows on desktop, dots, auto-advance every 5 s, pauses on touch/hover, stops when reduced motion is set, captions in the current language. | M |
 | HOME-3 | Events: 2–3 next upcoming events and 2–3 most recent past events/meetings, each with date, title and place, linking to its detail; a "See all events" button to the Events page. | M |
 | HOME-4 | Programs: 1–2 programs marked "show on home" as cards; each card expands in place to show eligibility, benefits, how to apply, documents, deadline and contact; a "See all programs" button. | M |
-| HOME-5 | Villages map image of all 96 villages, zoomable by pinch on phones; a village selector under it; for villages with zones, a zone selector; then the representative(s) with Call and WhatsApp buttons. | M |
+| HOME-5 | Villages map image of the 48 active villages, zoomable by pinch on phones; a village selector under it; for villages with zones, a zone selector; then the representative(s) with Call and WhatsApp buttons. | M |
 | HOME-6 | Member list preview: up to 10 families (head's name, village, number of members), a "See full list" button to the directory. | M |
 | HOME-7 | An "Add or update your family" button under the preview starts the request flow. | M |
 | HOME-8 | Quick-link buttons near the top: Find blood donor, Find a member, Representative, Events. | S |
@@ -82,7 +82,9 @@ Details: [04 · Roles and permissions](04-roles-and-permissions.md).
 
 | ID | Requirement | Pri |
 | --- | --- | --- |
-| VIL-1 | All 96 villages are a fixed list maintained by admins, with Gujarati and English names, taluka and an optional map position. | M |
+| VIL-1 | The 96 original villages are a fixed list maintained by admins, with Gujarati and English names, taluka, an optional map position and an **active** flag. 48 are active today. | M |
+| VIL-1a | Only active villages appear in the home-page selector, the map, the Villages page, directory filters and executive data entry for new families. All 96 stay available as choices for native village (vatan) and maternal village (mosal). | M |
+| VIL-1b | An admin can mark a village active or inactive; the count shown on the site ("48 ગામો") updates automatically. | S |
 | VIL-2 | Big towns have zones; each zone has a description of the area it covers so users can find theirs. | M |
 | VIL-3 | Each village or zone shows its representative(s): name, role, optional photo, Call and WhatsApp buttons. | M |
 | VIL-4 | The village selector is searchable (type a few letters in Gujarati or English). | M |
@@ -196,7 +198,7 @@ Details: [04 · Roles and permissions](04-roles-and-permissions.md).
 ## 5. Constraints and assumptions
 
 - Hosting stays free or very cheap (GitHub Pages or Cloudflare Pages for the front end, Supabase free tier for data).
-- Expected scale: 96 villages, roughly 5,000–15,000 families and 20,000–60,000 members (to be confirmed). Peak traffic around events.
+- Expected scale: 48 active villages, roughly 5,000–15,000 families and 20,000–60,000 members (to be confirmed). Peak traffic around events.
 - The map is a single image provided by the samaj, not a live map.
 - Representatives have agreed to have their phone numbers shown publicly.
 - SMS OTP in India needs a sender ID and message template registered on the telecom DLT platform, which takes some days; plan for it.
@@ -212,7 +214,7 @@ Details: [04 · Roles and permissions](04-roles-and-permissions.md).
 | Carousel first on landing page | HOME-1, HOME-2 |
 | 2–3 upcoming and past events, link to events page | HOME-3, EVT-* |
 | 1–2 expandable program cards, link to programs page | HOME-4, PRG-* |
-| Map of 96 villages, select village/zone, see representative | HOME-5, VIL-* |
+| Map of villages (96 originally, 48 active now), select village/zone, see representative | HOME-5, VIL-* |
 | Member list preview, link to full list | HOME-6, DIR-* |
 | Schema with family ID, matching the paper form | [03 · Data model](03-data-model.md) |
 | Add/edit/remove without login, but confirm who is adding | REQ-*, [05](05-identity-verification.md) |

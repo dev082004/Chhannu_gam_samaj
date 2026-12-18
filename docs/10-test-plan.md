@@ -27,6 +27,7 @@
 - TC-H3: Shows max 3 upcoming and 3 past events; an event ending today is still upcoming until midnight IST.
 - TC-H4: Program card expands and collapses; only one open at a time on phone.
 - TC-H5: Selecting a village with zones asks for a zone; representative Call opens `tel:`, WhatsApp opens `wa.me` with the number.
+- TC-H6: The village selector and map list exactly the 48 active villages; an inactive village is absent there but can still be chosen as vatan or mosal in the request form.
 
 ### Directory and search
 - TC-S1: Village XYZ lists families with head first and members below; deceased members are absent.
@@ -60,7 +61,7 @@
 
 ## 3. Test data
 
-- Seed script with the real list of 96 villages and talukas, fake families (≈ 500) and members covering every relation, education level, marital status, blood group, age edge (17/18/21/25/65/66), deceased and moved-out cases, and towns with zones.
+- Seed script with the real list of 96 villages (48 active) and talukas, fake families (≈ 500) and members covering every relation, education level, marital status, blood group, age edge (17/18/21/25/65/66), deceased and moved-out cases, and towns with zones.
 - No real member data in test or preview environments.
 
 ## 4. Security checklist

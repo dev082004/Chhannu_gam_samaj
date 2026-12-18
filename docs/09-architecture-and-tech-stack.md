@@ -72,7 +72,7 @@ flowchart TB
 │  ├─ components/{header,carousel,eventCard,programCard,villagePicker,familyCard,memberForm,…}.ts
 │  ├─ pages/*.ts                     one entry per page
 │  └─ styles/{base,components,pages}.css
-├─ public/images/…, public/map/villages-96.webp
+├─ public/images/…, public/map/villages-active.webp
 supabase/
 ├─ migrations/*.sql
 ├─ functions/{otp-request,otp-verify,submit-change-request,request-status,staff-admin}/index.ts

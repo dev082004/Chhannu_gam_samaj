@@ -20,7 +20,7 @@ The samaj collects data on **શ્રી છન્નુ ગામ કડવા
 | તા. | Taluka | `families.taluka` |
 | જી. | District | `families.district` |
 | ઈ-મેઈલ | Email | `family_contacts.email` |
-| — (implied) | Which of the 96 villages the family belongs to | `families.village_id` (+ `zone_id` for big towns) |
+| — (implied) | Which of the 48 active villages the family belongs to | `families.village_id` (+ `zone_id` for big towns) |
 
 ### 1.2 Member table (rows 1–9 on the form)
 
@@ -31,7 +31,7 @@ The samaj collects data on **શ્રી છન્નુ ગામ કડવા
 | કુટુંબના વડા સાથેનો સંબંધ | Relation to head | `members.relation_to_head` (fixed list) |
 | જન્મ તારીખ / ઉંમર | Birth date / age | `members.birth_date` (preferred) or `members.birth_year` + `birth_date_is_estimated` |
 | પરણિત / અપરણિત | Married / unmarried | `members.marital_status` |
-| વતનનું ગામ | Native village | `members.vatan_village_id` (or `vatan_text` if outside the 96) |
+| વતનનું ગામ | Native village | `members.vatan_village_id` (or `vatan_text` if outside the samaj's 96 villages) |
 | મોસાળનું ગામ | Maternal village | `members.mosal_village_id` (or `mosal_text`) |
 | શૈક્ષણિક લાયકાત | Educational qualification | `members.education_level` (fixed list) + `education_detail` (free text, e.g. "B.Com", "M.Sc Chemistry") |
 | બ્લડ ગ્રુપ | Blood group | `members.blood_group` |
@@ -96,14 +96,17 @@ Types are PostgreSQL. `gu`/`en` pairs hold Gujarati and English text. `created_a
 
 **talukas** — `id smallint pk`, `name_gu`, `name_en`, `district_gu`, `district_en`.
 
-**villages** — the 96 villages of the samaj, plus "other" places used for vatan/mosal/current city if needed.
+**villages** — all 96 original villages of the samaj, with 48 marked active today, plus "other" places used for vatan/mosal/current city if needed. Inactive villages are kept, not deleted, because older records and vatan/mosal details still point to them.
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | smallint pk | 1–96 for samaj villages, matching the map numbering |
 | name_gu, name_en | text | |
 | taluka_id | smallint fk | |
-| is_samaj_village | boolean | true for the 96 |
+| is_samaj_village | boolean | true for the 96 original villages |
+| is_active | boolean | true for the 48 active villages; only these appear in selectors, the map and new-family entry |
+| inactive_since | date null | optional, when the village stopped being active |
+| merged_into_village_id | smallint null | optional, if an inactive village's families now belong to an active one |
 | has_zones | boolean | true for big towns |
 | map_x, map_y | numeric | optional, position on the map image (0–1) for a tappable marker |
 | neighbours | smallint[] | ids of nearby villages, for "near my village" search; set by admin |

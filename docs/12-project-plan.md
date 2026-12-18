@@ -28,7 +28,7 @@ flowchart LR
 
 | Sprint | Scope | Requirements |
 | --- | --- | --- |
-| 1 | Project setup (Vite, CI, Supabase staging), schema + migrations + seed of 96 villages, i18n framework, header/footer/language button, home skeleton | LANG-*, NFR-3/4 |
+| 1 | Project setup (Vite, CI, Supabase staging), schema + migrations + seed of villages (96, 48 active), i18n framework, header/footer/language button, home skeleton | LANG-*, NFR-3/4 |
 | 2 | Home: carousel, events preview, program cards, villages map + selector + representatives; Events, Programs, Villages pages; admin content editing (basic) | HOME-*, EVT-*, PRG-*, VIL-*, ADM-8 |
 | 3 | Directory: public functions, village → family → members, family card, name search; executive login and paper-form entry with drafts and duplicate check | DIR-*, EXE-* |
 | 4 | Change requests: request flow, OTP Edge Functions, tokens, status check; admin queue with side-by-side diff, approve/reject, audit log, multi-admin lock | REQ-*, ADM-1…7, ADM-10 |
