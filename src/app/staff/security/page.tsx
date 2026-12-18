@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import QRCode from "qrcode";
 import { requireStaff, TOTP_SETUP_COOKIE } from "@/lib/auth";
 import { verifyPayload } from "@/lib/crypto";
-import { getEnv } from "@/lib/env";
+import { getEnv, sessionSecret } from "@/lib/env";
 import { getLang } from "@/lib/i18n";
 import { staffT, isSKey } from "@/lib/staff-text";
 import { param } from "@/lib/validate";
@@ -18,7 +18,7 @@ export default async function Security({ searchParams }: { searchParams: SP }) {
   const ok = param(sp.ok);
   const env = await getEnv();
   const pending = me.totp_secret ? null
-    : await verifyPayload<{ sid: string; key: string }>(env.SESSION_SECRET, (await cookies()).get(TOTP_SETUP_COOKIE)?.value);
+    : await verifyPayload<{ sid: string; key: string }>(await sessionSecret(), (await cookies()).get(TOTP_SETUP_COOKIE)?.value);
   const key = pending && pending.sid === me.id ? pending.key : null;
   const label = encodeURIComponent(`${env.SITE_NAME || "Channu Gam Samaj"}:${me.email}`);
   const uri = key ? `otpauth://totp/${label}?secret=${key}&issuer=${encodeURIComponent(env.SITE_NAME || "Channu Gam Samaj")}&digits=6&period=30` : "";

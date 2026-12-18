@@ -12,7 +12,7 @@ import { hashPassword, hmac, sha256, newTotpSecret, signPayload, verifyPassword,
 import { allow } from "@/lib/ratelimit";
 import { ipHash } from "@/lib/request-info";
 import { passBotCheck } from "@/lib/turnstile";
-import { getEnv } from "@/lib/env";
+import { sessionSecret } from "@/lib/env";
 import { str } from "@/lib/validate";
 
 const LOCK_AFTER = 5; // wrong passwords in a row
@@ -20,11 +20,7 @@ const LOCK_MINUTES = 15;
 // Used so that an unknown email takes as long as a known one (no hint about which emails exist).
 const DUMMY_HASH = "pbkdf2$100000$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000";
 
-async function secret() {
-  const s = (await getEnv()).SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET is missing or too short");
-  return s;
-}
+const secret = sessionSecret;
 
 export async function signIn(fd: FormData) {
   const email = str(fd.get("email"), 200).toLowerCase();

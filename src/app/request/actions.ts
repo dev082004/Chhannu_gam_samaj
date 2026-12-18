@@ -1,4 +1,5 @@
 "use server";
+import { sessionSecret } from "@/lib/env";
 /**
  * Server actions for the public request flow. Next.js checks that each action call comes from this
  * site (Origin must match Host), so cross-site form posts are refused. Every step re-checks the
@@ -187,6 +188,6 @@ export async function lookupStatus(fd: FormData) {
   // The result is shown only from this signed one-time redirect, not by typing the ref in the URL.
   const { signPayload } = await import("@/lib/crypto");
   const { getEnv } = await import("@/lib/env");
-  const token = await signPayload((await getEnv()).SESSION_SECRET, { ref, exp: Date.now() + 5 * 60000 });
+  const token = await signPayload(await sessionSecret(), { ref, exp: Date.now() + 5 * 60000 });
   redirect(`/request/status?t=${encodeURIComponent(token)}`);
 }

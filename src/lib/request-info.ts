@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { hmac } from "./crypto";
-import { getEnv } from "./env";
+import { sessionSecret } from "./env";
 
 /** The visitor's IP as Cloudflare reports it. Never stored or logged. */
 export async function clientIp(): Promise<string> {
@@ -13,6 +13,5 @@ export async function clientIp(): Promise<string> {
  * stored value can't be turned back into an IP by trying every address.
  */
 export async function ipHash(): Promise<string> {
-  const env = await getEnv();
-  return (await hmac(env.SESSION_SECRET, `ip:${await clientIp()}`)).slice(0, 32);
+  return (await hmac(await sessionSecret(), `ip:${await clientIp()}`)).slice(0, 32);
 }

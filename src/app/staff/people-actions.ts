@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { first, run, uuid } from "@/lib/db";
 import { audit, requireStaff, type Staff } from "@/lib/auth";
 import { hashPassword, signPayload } from "@/lib/crypto";
-import { getEnv } from "@/lib/env";
+import { getEnv, sessionSecret } from "@/lib/env";
 import { normalizeIndianMobile } from "@/lib/format";
 import { int, isUuid, oneOf, str } from "@/lib/validate";
 
@@ -17,7 +17,7 @@ function tempPassword() {
 
 /** The temporary password is shown once, from a short signed cookie, never in a URL or a log. */
 async function flashPassword(email: string, pw: string) {
-  const token = await signPayload((await getEnv()).SESSION_SECRET, { email, pw, exp: Date.now() + 120000 });
+  const token = await signPayload(await sessionSecret(), { email, pw, exp: Date.now() + 120000 });
   (await cookies()).set("cgs_flash", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/staff/people", maxAge: 120 });
 }
 

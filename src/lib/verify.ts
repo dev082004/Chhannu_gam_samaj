@@ -12,7 +12,7 @@
  * To add a provider, implement VerifyProvider and add it to PROVIDERS.
  */
 import { cookies } from "next/headers";
-import { getEnv } from "./env";
+import { getEnv, sessionSecret } from "./env";
 import { first, run, nowIso, uuid } from "./db";
 import { randomDigits, sha256, hmac, signPayload, verifyPayload, safeEqual } from "./crypto";
 import { maskPhone } from "./format";
@@ -74,8 +74,7 @@ export async function providerId(): Promise<string> {
 
 /** Keyed hash of a phone number, so stored hashes can't be reversed by trying every number. */
 export async function phoneHash(phone: string) {
-  const env = await getEnv();
-  return hmac(env.SESSION_SECRET, `phone:${phone}`);
+  return hmac(await sessionSecret(), `phone:${phone}`);
 }
 
 /** Creates a verification for one saved family number and starts the provider. */
@@ -143,7 +142,7 @@ export type FamilyToken = { fid: string | null; vid: string; method: string; pho
 export async function issueFamilyToken(t: Omit<FamilyToken, "exp">) {
   const env = await getEnv();
   const exp = Date.now() + TOKEN_MINUTES * 60000;
-  const token = await signPayload(env.SESSION_SECRET, { ...t, exp });
+  const token = await signPayload(await sessionSecret(), { ...t, exp });
   (await cookies()).set(VERIFY_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -154,8 +153,7 @@ export async function issueFamilyToken(t: Omit<FamilyToken, "exp">) {
 }
 
 export async function readFamilyToken(): Promise<FamilyToken | null> {
-  const env = await getEnv();
-  return verifyPayload<FamilyToken>(env.SESSION_SECRET, (await cookies()).get(VERIFY_COOKIE)?.value);
+  return verifyPayload<FamilyToken>(await sessionSecret(), (await cookies()).get(VERIFY_COOKIE)?.value);
 }
 
 export async function clearFamilyToken() {

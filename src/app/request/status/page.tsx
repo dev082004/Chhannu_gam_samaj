@@ -1,7 +1,7 @@
 import { getT, bi } from "@/lib/i18n";
 import { formsT, type FKey } from "@/lib/forms-text";
 import { first } from "@/lib/db";
-import { getEnv } from "@/lib/env";
+import { sessionSecret } from "@/lib/env";
 import { verifyPayload } from "@/lib/crypto";
 import { REQUEST_KINDS, REQUEST_STATUS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
@@ -16,7 +16,7 @@ export default async function Status({ searchParams }: { searchParams: SP }) {
   const { lang, t } = await getT(sp.lang);
   const f = formsT(lang);
   const e = param(sp.e);
-  const tok = await verifyPayload<{ ref: string }>((await getEnv()).SESSION_SECRET, typeof sp.t === "string" ? sp.t : undefined);
+  const tok = await verifyPayload<{ ref: string }>(await sessionSecret(), typeof sp.t === "string" ? sp.t : undefined);
   const row = tok
     ? await first<{ ref_no: string; kind: string; status: string; review_note: string; created_at: string; needs_call: number; call_confirmed_at: string | null }>(
         "SELECT ref_no, kind, status, review_note, created_at, needs_call, call_confirmed_at FROM change_requests WHERE ref_no = ?", tok.ref)

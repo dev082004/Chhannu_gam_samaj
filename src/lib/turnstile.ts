@@ -14,7 +14,8 @@ export async function turnstileSiteKey(): Promise<string> {
 /** True when the token from the form is valid, or when Turnstile is switched off. */
 export async function passBotCheck(token: FormDataEntryValue | null): Promise<boolean> {
   const env = await getEnv();
-  if (!env.TURNSTILE_SECRET_KEY) return process.env.NODE_ENV !== "production" || !env.TURNSTILE_SITE_KEY;
+  // Off only in local development, or on the live site if someone deliberately sets ALLOW_NO_TURNSTILE=yes.
+  if (!env.TURNSTILE_SECRET_KEY) return process.env.NODE_ENV !== "production" || env.ALLOW_NO_TURNSTILE === "yes";
   if (typeof token !== "string" || !token || token.length > 2048) return false;
   const body = new FormData();
   body.append("secret", env.TURNSTILE_SECRET_KEY);

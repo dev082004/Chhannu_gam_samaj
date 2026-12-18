@@ -12,4 +12,5 @@ interface CloudflareEnv {
   TURNSTILE_SECRET_KEY?: string;
   /** Only for a test deployment: lets VERIFY_PROVIDER=dev run outside `next dev`. Never set on the live site. */
   ALLOW_DEV_VERIFY?: string;
+  ALLOW_NO_TURNSTILE?: string;
 }

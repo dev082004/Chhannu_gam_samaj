@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { requireStaff, villageScope, type Staff } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { verifyPayload } from "@/lib/crypto";
-import { getEnv } from "@/lib/env";
+import { sessionSecret } from "@/lib/env";
 import { getLang } from "@/lib/i18n";
 import { staffT, isSKey } from "@/lib/staff-text";
 import { activeVillages } from "@/lib/queries";
@@ -18,7 +18,7 @@ export default async function People({ searchParams }: { searchParams: SP }) {
   const s = staffT(lang);
   const e = param(sp.e);
   const ok = param(sp.ok);
-  const flash = ok === "1" ? await verifyPayload<{ email: string; pw: string }>((await getEnv()).SESSION_SECRET, (await cookies()).get("cgs_flash")?.value) : null;
+  const flash = ok === "1" ? await verifyPayload<{ email: string; pw: string }>(await sessionSecret(), (await cookies()).get("cgs_flash")?.value) : null;
   const villages = await activeVillages();
   const vName = villageNamer(villages, lang);
   const list = await all<Staff & { last_login_at: string | null; locked_until: string | null }>(
