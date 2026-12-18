@@ -160,3 +160,5 @@ details.program > div { padding: 0 16px 16px; }
 .chip.on { background: var(--maroon); color: #fff; }
 .diff th[scope="row"] { width: 30%; font-weight: 600; }
 [aria-invalid="true"] { border-color: var(--danger) !important; }
+/* Long emails, links and codes wrap instead of pushing tables off narrow screens */
+.table td, .table th { overflow-wrap: anywhere; }

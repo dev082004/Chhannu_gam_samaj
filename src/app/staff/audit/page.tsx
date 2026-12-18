@@ -6,6 +6,7 @@ import { staffT } from "@/lib/staff-text";
 import { formatDate, formatTime } from "@/lib/format";
 import { withParams, type SP } from "@/lib/view";
 import { int, param, str } from "@/lib/validate";
+import { actionLabel, entityLabel } from "@/lib/audit-labels";
 
 const PAGE = 100;
 
@@ -45,9 +46,9 @@ export default async function Audit({ searchParams }: { searchParams: SP }) {
             <tr key={r.id}>
               <td data-label={s("when")}>{formatDate(r.at, lang, true)} {formatTime(r.at, lang)}</td>
               <td data-label={s("who")}>{r.actor_name || r.actor_type}</td>
-              <td data-label={s("action")}><code>{r.action}</code></td>
+              <td data-label={s("action")}>{actionLabel(r.action, lang)}</td>
               <td data-label={s("entity")}>{r.change_request_id && me.role === "admin"
-                ? <Link href={`/staff/requests/${r.change_request_id}`}>{r.entity}</Link> : r.entity}</td>
+                ? <Link href={`/staff/requests/${r.change_request_id}`}>{entityLabel(r.entity, lang)}</Link> : entityLabel(r.entity, lang)}</td>
             </tr>
           ))}
         </tbody>

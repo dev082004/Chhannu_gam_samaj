@@ -8,7 +8,8 @@ No website can promise it will "withstand any attack". The aim is that a scraper
 
 - Public pages read only two database views, `public_families` and `public_members` (`db/migrations/0002_public_views.sql`). They never contain phone numbers, emails, addresses or birth dates. Age is shown, never the birth date.
 - Children under 18 show only name, relation and gender; age, education, blood group and the rest are blanked in the view itself, and they can never appear in matrimony or blood search.
-- A phone number is never in the page HTML. A blood donor's or representative's number is fetched one at a time from `/api/reveal` when someone taps "Show number", and only for people who opted in. Each reveal is limited per visitor per hour and per day, and per member per day, and is logged with a hashed IP.
+- A member's phone number is never in the page HTML. For blood donors and matrimony profiles who opted in, the contact number is fetched one at a time from `/api/reveal` when someone taps "Show number". Each reveal is limited per visitor per hour and per day, and per member per day, and is logged with a hashed IP.
+- The numbers of village representatives and the samaj office are shown openly, because they are public contacts. If the representatives prefer, their numbers can be moved behind the same tap.
 - Every list is capped at 200 rows per page, and directory pages are limited to 400 views per visitor per day, so bulk copying is slow and noticeable.
 - Visitor IPs and phone numbers are stored only as keyed hashes (HMAC with `SESSION_SECRET`), not in plain text.
 - Private paths (`/staff`, `/request`, `/api`) send `noindex` and `no-store`, so search engines and shared caches keep no copy.
