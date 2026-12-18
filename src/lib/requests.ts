@@ -111,7 +111,9 @@ async function nextSerial(familyId: string): Promise<number> {
  * Applies an approved request in one D1 batch (one transaction): live rows, audit rows, request status.
  * The caller has already checked that the staff member is an admin.
  */
-export async function approveRequest(requestId: string, admin: { id: string; display_name: string }, adminCount: number): Promise<ApproveResult> {
+export async function approveRequest(
+  requestId: string, admin: { id: string; display_name: string }, adminCount: number, actorType: "admin" | "executive" = "admin",
+): Promise<ApproveResult> {
   const req = await first<{
     id: string; kind: string; family_id: string | null; village_id: number | null; status: string; base_version: number;
     needs_call: number; call_confirmed_at: string | null; submitted_by_user_id: string | null; requester_phone: string;
@@ -127,8 +129,8 @@ export async function approveRequest(requestId: string, admin: { id: string; dis
   const auditRow = (action: string, entity: string, entityId: string, before: unknown, after: unknown) =>
     stmts.push({
       sql: `INSERT INTO audit_log (actor_type, actor_id, actor_name, action, entity, entity_id, change_request_id, before, after)
-            VALUES ('admin', ?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [admin.id, admin.display_name, action, entity, entityId, requestId, before == null ? null : JSON.stringify(before), after == null ? null : JSON.stringify(after)],
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [actorType, admin.id, admin.display_name, action, entity, entityId, requestId, before == null ? null : JSON.stringify(before), after == null ? null : JSON.stringify(after)],
     });
 
   // First statement of the batch: aborts the whole transaction (json('x') raises an error) if another

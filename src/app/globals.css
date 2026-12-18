@@ -152,3 +152,11 @@ details.program > div { padding: 0 16px 16px; }
 .paper { overflow-x: auto; display: block; }
 @media print { .site-header, .bottom-bar, .site-footer, .no-print { display: none !important; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Staff pages */
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.staff .card textarea { width: 100%; }
+.staff fieldset.card { border: 1px solid var(--line); }
+.chip.on { background: var(--maroon); color: #fff; }
+.diff th[scope="row"] { width: 30%; font-weight: 600; }
+[aria-invalid="true"] { border-color: var(--danger) !important; }

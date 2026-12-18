@@ -127,10 +127,15 @@ async function totpAt(secret: string, counter: number): Promise<string> {
   return String(code % 1_000_000).padStart(6, "0");
 }
 
-export async function verifyTotp(secret: string, code: string): Promise<boolean> {
+/** The time step a valid code belongs to, or null. Callers store it so a code works only once. */
+export async function verifyTotpStep(secret: string, code: string): Promise<number | null> {
   const clean = code.replace(/\s/g, "");
-  if (!/^\d{6}$/.test(clean)) return false;
+  if (!/^\d{6}$/.test(clean)) return null;
   const step = Math.floor(Date.now() / 30000);
-  for (const d of [-1, 0, 1]) if (safeEqual(await totpAt(secret, step + d), clean)) return true;
-  return false;
+  for (const d of [-1, 0, 1]) if (safeEqual(await totpAt(secret, step + d), clean)) return step + d;
+  return null;
+}
+
+export async function verifyTotp(secret: string, code: string): Promise<boolean> {
+  return (await verifyTotpStep(secret, code)) !== null;
 }

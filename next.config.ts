@@ -24,7 +24,7 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "4mb" } },
   images: { unoptimized: true },
   async headers() {
     return [
