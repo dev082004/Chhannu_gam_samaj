@@ -1,0 +1,33 @@
+{
+  "name": "channu-gam-samaj",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "tsc --noEmit",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply cgs-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply cgs-db --remote",
+    "db:seed:local": "node scripts/make-seed.mjs && wrangler d1 execute cgs-db --local --file=db/seed/seed.sql",
+    "staff:create": "node scripts/create-staff.mjs",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@opennextjs/cloudflare": "1.21.2",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "wrangler": "4.176.0"
+  }
+}

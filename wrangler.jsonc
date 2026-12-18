@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "channu-gam-samaj",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "channu-gam-samaj" }
+  ],
+  // Database: create it with `npx wrangler d1 create cgs-db` and paste the id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cgs-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  // Photos (carousel, events, representatives): `npx wrangler r2 bucket create cgs-media`.
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "cgs-media" }
+  ],
+  "vars": {
+    // How families prove who they are before changing their details.
+    // "representative" = no code; every request waits for a representative call (free, default).
+    // "dev" = shows the code on screen. Local testing only, never in production.
+    // "whatsapp_reverse" and "sms" are placeholders until a provider is chosen.
+    "VERIFY_PROVIDER": "representative",
+    "SITE_NAME": "Channu Gam Samaj"
+  }
+  // Secrets (set with `npx wrangler secret put NAME`, never commit them):
+  //   SESSION_SECRET  long random string used to sign staff sessions and verification tokens
+}
