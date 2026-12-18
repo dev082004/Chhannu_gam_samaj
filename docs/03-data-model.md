@@ -1,6 +1,10 @@
 # 03 · Data model and schema
 
-This is the database design for families, members, villages, representatives, events, programs and the change-request workflow. It is written for PostgreSQL (Supabase), which the first draft site already uses. Column names are English; every user-visible label has Gujarati and English text in the app.
+This is the database design for families, members, villages, representatives, events, programs and the change-request workflow.
+
+> **As built (Dec 2026):** the site runs on Cloudflare D1 (SQLite), not PostgreSQL. The real schema is in [`db/migrations/`](../db/migrations/); where this page and the migrations differ, the migrations are right. Section 3a below gives the ID scheme as built.
+
+It was first written for PostgreSQL (Supabase). Column names are English; every user-visible label has Gujarati and English text in the app.
 
 ---
 
@@ -52,7 +56,7 @@ The signature itself stays on paper. The system records that a signed form exist
 | Field | Why | Proposal |
 | --- | --- | --- |
 | **Gender** | Matrimony search ("girl") | `members.gender`; pre-filled from relation (son → male, daughter → female, wife → female), editable |
-| **Family ID** | Dev asked for one to rebuild families | `families.family_code`, human-readable, e.g. `CG-047-0123` (village no. 047, family 0123) |
+| **Family ID** | Dev asked for one to rebuild families | `families.family_code` (5 digits) and `members.member_code` (7 digits); see section 3a |
 | **Living / deceased** | Remove requests for a death should not erase history | `members.status` = `active`, `deceased`, `moved_out`, `merged` |
 | **Current city** | Blood search "near me" and matrimony | `members.current_village_id` or `current_city_text` |
 | **Visibility and opt-ins** | Privacy safeguards | `members.show_in_matrimony`, `members.blood_donor_opt_in`, `members.show_phone` (see [08](08-privacy-and-consent.md)) |
@@ -135,7 +139,7 @@ Types are PostgreSQL. `gu`/`en` pairs hold Gujarati and English text. `created_a
 | Column | Type | Notes |
 | --- | --- | --- |
 | id | uuid pk | internal |
-| family_code | text unique | public family ID, e.g. `CG-047-0123`; never reused |
+| family_code | text unique | public family ID, 5 digits, e.g. `47123` (village 47, family 123); never reused |
 | village_id | smallint fk | samaj village the family belongs to |
 | zone_id | smallint fk null | for big towns |
 | head_member_id | uuid fk null → members | set after the head row exists |
@@ -212,7 +216,7 @@ Every change to families or members, from anyone, goes through here first. Nothi
 | verification_method | text | `sms_otp`, `email_otp`, `representative_call`, `staff_login` |
 | submitted_by_user_id | uuid null | executive or admin who entered it |
 | base_version | int | `families.live_version` when the request was made, to detect conflicts |
-| note | text | reason, e.g. "Born on 12-12-2026", "Died", "Married into family CG-012-0044" |
+| note | text | reason, e.g. "Born on 12-12-2026", "Died", "Married into family 12044" |
 | status | text | `draft`, `pending`, `needs_info`, `approved`, `rejected`, `withdrawn`, `superseded` |
 | reviewed_by | uuid fk staff null | the approving or rejecting admin |
 | reviewed_at | timestamptz | |
@@ -245,6 +249,25 @@ A paper form with 6 members becomes one `new_family` request with 1 family item 
 
 ---
 
+## 3a. Member and family IDs (as built)
+
+Dev asked for a 7-digit person ID: the first 2 digits are the village, the next 3 the family within that village, and the last 2 the member within that family.
+
+| Code | Digits | Example | Meaning |
+| --- | --- | --- | --- |
+| `villages.id` | 2 (01 to 99) | `47` | village number from the village list |
+| `families.family_code` | 5 | `47123` | village 47, family 123 |
+| `members.member_code` | 7 | `4712301` | family 47123, member 01 (the head is usually 01) |
+
+How codes are given out:
+- Codes are made only when an admin approves a request (or an executive with publish rights saves a paper form). The next family number is the highest in that village plus one; the next member number is the highest in that family plus one.
+- A code is never reused, even after a member dies, moves out or is removed. A gap in the numbers is normal.
+- Internally every row also has a random UUID. Links between tables use the UUID, so a code can be shown publicly without exposing anything else.
+
+Limits that follow from the format: 99 villages, 999 families per village and 99 members per family. The approval step refuses to go past them and shows an error instead of wrapping round. With 96 villages and about 60,000 members this fits, but a large village with more than 999 families over the years would need a wider format (for example 8 digits) before it reaches the limit.
+
+**Marriage or moving to another family (proposed, needs Dev's decision):** the person gets a new record and a new code in the new family. The old record stays, marked `moved_out`, with `moved_to_family_id` pointing to the new family, so history and old printed forms still make sense. The other option is to keep one code for life, but then the code no longer says which family the person is in.
+
 ## 4. Public views (what search can see)
 
 The public never reads the tables directly. It reads views or functions that return only the permitted columns (see [04 · Roles](04-roles-and-permissions.md) and [08 · Privacy](08-privacy-and-consent.md)).
@@ -262,7 +285,7 @@ All public functions cap page size (e.g. 25 rows) and are rate limited (see [09]
 
 ## 5. SQL sketch
 
-The full migration will live in `supabase/migrations/`. Key parts:
+The original PostgreSQL sketch is kept below for reference. The built schema is in `db/migrations/` (SQLite for D1). Key parts of the sketch:
 
 ```sql
 create table public.families (

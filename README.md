@@ -1,6 +1,83 @@
 # Channu Gam Samaj · છન્નુ ગામ સમાજ
 
-Website for Channu Gam Samaj. Work in progress.
+Website for Channu Gam Samaj: programs and events, the member directory, blood donor search, and a way for families to ask for changes to their details, which staff approve before anything goes public. Gujarati first, with an English switch; built for phones first.
+
+## Stack
+
+- **Next.js 16** (App Router, server-rendered pages and server actions), React 19, plain CSS
+- **Cloudflare Workers** through [OpenNext](https://opennext.js.org/cloudflare) (`@opennextjs/cloudflare`)
+- **Cloudflare D1** (SQLite) for data, **R2** for photos, **Turnstile** for bot checks
+- No client-side database access and no third-party scripts besides Turnstile
+
+## What is in it
+
+| Area | Pages |
+| --- | --- |
+| Public | Home with photo carousel, about, programs, events, villages with their representatives (96 villages, 48 active), member directory by village and family, family page, matrimony search (opt-in only), blood donor search, privacy page, language switch |
+| Families | `/request`: new family, add a member, edit a member or family, remove a member; status lookup by request number. Identity check is pluggable; today a representative calls back (WhatsApp and SMS codes are not built) |
+| Staff (`/staff`) | Sign-in with password and authenticator app, request queue with side-by-side review, approve or reject, paper-form entry, content editor (events, programs, slides, representatives, villages, zones, site text), staff management, history and CSV export |
+
+Member IDs follow the samaj's scheme: a 5-digit family code (2-digit village + 3-digit family) and a 7-digit member code (family code + 2-digit member number), never reused. See [docs/03](docs/03-data-model.md#3a-member-and-family-ids-as-built).
+
+## Run it locally
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars        # then put a long random string in SESSION_SECRET
+npm run db:migrate:local              # creates the local D1 database
+npm run db:seed:local                 # about 110 clearly fake members across the villages
+npm run staff:create -- --email you@example.com --name "Your Name"            # first admin
+npm run dev                           # http://localhost:3000
+```
+
+`staff:create` prints a temporary password once. Sign in at `/staff/login`; you will be asked to set a new password and add an authenticator app. Add `--role executive` for a village volunteer.
+
+`VERIFY_PROVIDER=dev` in `.dev.vars` shows the verification code on screen so you can test the request flow without a phone. It works only under `npm run dev`.
+
+Other commands:
+
+```bash
+npm test             # unit tests (passwords, tokens, authenticator codes, input checks)
+npm run lint         # TypeScript check
+npm run preview      # build for Cloudflare and run it locally in the Workers runtime
+```
+
+## Database migrations
+
+Migrations live in [`db/migrations/`](db/migrations/) and run in order. To change the schema, add a new numbered file (never edit one that has run on the live database), then:
+
+```bash
+npm run db:migrate:local     # your machine
+npm run db:migrate:remote    # the live database, before deploying code that needs it
+```
+
+## Deploy to Cloudflare
+
+One-time setup:
+
+```bash
+npx wrangler login
+npx wrangler d1 create cgs-db           # paste the database_id it prints into wrangler.jsonc
+npx wrangler r2 bucket create cgs-media
+npx wrangler secret put SESSION_SECRET  # at least 32 random characters, e.g. openssl rand -base64 48
+npx wrangler secret put TURNSTILE_SECRET_KEY
+```
+
+Create a Turnstile widget for your domain in the Cloudflare dashboard and put its site key in `TURNSTILE_SITE_KEY` in `wrangler.jsonc`. Then:
+
+```bash
+npm run db:migrate:remote
+npm run staff:create -- --email you@example.com --name "Your Name" --remote
+npm run deploy
+```
+
+Do not load the seed into the live database. Before sharing the link, do the Cloudflare security steps in [docs/14-security.md](docs/14-security.md#5-what-dev-must-set-up-in-cloudflare-before-going-live): Cloudflare Access in front of `/staff`, a WAF rate-limit rule, and Bot Fight Mode.
+
+## Security
+
+See [docs/14-security.md](docs/14-security.md): what the public can and cannot see, how staff accounts are protected, the settings to make in Cloudflare, and the known gaps. Never commit `.dev.vars` or any secret.
 
 ## Documentation
 

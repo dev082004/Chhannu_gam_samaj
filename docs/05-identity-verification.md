@@ -1,5 +1,7 @@
 # 05 · Confirming who is making a change, without a login
 
+> **As built (Dec 2026):** verification is pluggable (`src/lib/verify.ts`, `VERIFY_PROVIDER`). Only `representative` (a representative calls the family back, free) and `dev` (local testing, shows the code on screen) work. WhatsApp and SMS codes are **not built**, by Dev's decision on Dec 18; their slots are empty stubs. Supabase Edge Functions below are replaced by Next.js server actions on Cloudflare.
+
 Dev's question: *if I want to add my newborn son, the system should first confirm that Dev Patel is adding this data, without login or any other credentials. Same for edit and remove.*
 
 This document compares the ways to do that and recommends one.

@@ -147,7 +147,7 @@ Only one card is expanded at a time on phones. The card uses a native `<details>
 ├──────────────────────────────┤
 │ ગામ: XYZ · 124 પરિવાર           │
 │ ┌ 👤 રમેશભાઈ નાથાભાઈ પટેલ (વડા) ┐│
-│ │  CG-047-0123 · 5 સભ્યો        ││
+│ │  47123 · 5 સભ્યો        ││
 │ │  • ગીતાબેન (પત્ની)            ││
 │ │  • કુણાલ (પુત્ર)               ││
 │ │  • હેતલ (પુત્રી)               ││
@@ -157,7 +157,7 @@ Only one card is expanded at a time on phones. The card uses a native `<details>
 └──────────────────────────────┘
 ```
 
-**Family card** (`/members/family/CG-047-0123`): header with head's name, family code, village/zone and "Last updated" date; then one block per member with the public fields; then *આ પરિવારની માહિતી સુધારો* (Update this family) which starts the request flow pre-selected to this family; and the village representative's contact.
+**Family card** (`/members/family/47123`): header with head's name, family code, village/zone and "Last updated" date; then one block per member with the public fields; then *આ પરિવારની માહિતી સુધારો* (Update this family) which starts the request flow pre-selected to this family; and the village representative's contact.
 
 Desktop: the family list is a table (head, family code, village, members, last updated); clicking a row opens the family card in a side panel.
 

@@ -39,7 +39,7 @@ A "super admin" is not a separate role: any admin can add other admins, and that
 
 **Admins approving their own changes:** by default an admin cannot approve a request they submitted themselves when there is more than one admin. With a single admin, self-approval is allowed and flagged.
 
-## 3. How this is enforced (Supabase)
+## 3. How this is enforced (original Supabase plan; see [14 · Security](14-security.md) for what is built)
 
 - **Row-level security (RLS)** on every table. The `anon` role has no direct `select` on `families`, `members`, `family_contacts`, `change_requests`, `audit_log`, `staff`.
 - The public reads through `security definer` functions that return only public columns and only opted-in rows (`public_families`, `public_family_detail`, `public_matrimony_search`, `public_blood_search`), with page-size caps.
@@ -54,7 +54,7 @@ sequenceDiagram
   participant B as Browser (public)
   participant F as Public functions (RPC)
   participant T as Tables (RLS)
-  B->>F: public_family_detail('CG-047-0123')
+  B->>F: public_family_detail('47123')
   F->>T: select allowed columns (definer rights)
   T-->>F: rows
   F-->>B: public fields only

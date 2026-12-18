@@ -30,8 +30,14 @@
     // "dev" = shows the code on screen. Local testing only, never in production.
     // "whatsapp_reverse" and "sms" are placeholders until a provider is chosen.
     "VERIFY_PROVIDER": "representative",
-    "SITE_NAME": "Channu Gam Samaj"
+    "SITE_NAME": "Channu Gam Samaj",
+    // Public site key of your Cloudflare Turnstile widget. Required on the live site:
+    // without it (and the secret below) request and staff sign-in forms are refused.
+    "TURNSTILE_SITE_KEY": ""
   }
   // Secrets (set with `npx wrangler secret put NAME`, never commit them):
-  //   SESSION_SECRET  long random string used to sign staff sessions and verification tokens
+  //   SESSION_SECRET        at least 32 random characters (e.g. `openssl rand -base64 48`).
+  //                         Signs sessions and keys the hashes of IPs and phone numbers.
+  //   TURNSTILE_SECRET_KEY  secret key of the same Turnstile widget.
+  // Never set ALLOW_DEV_VERIFY or ALLOW_NO_TURNSTILE on the live site. See docs/14-security.md.
 }

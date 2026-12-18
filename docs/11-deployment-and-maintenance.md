@@ -1,5 +1,7 @@
 # 11 · Deployment and maintenance
 
+> **As built (Dec 2026):** deployment is to Cloudflare Workers with D1 and R2, not Supabase or Pages. The exact steps are in the [README](../README.md#deploy-to-cloudflare) and the Cloudflare security settings in [14 · Security](14-security.md#5-what-dev-must-set-up-in-cloudflare-before-going-live). Backups: `npx wrangler d1 export cgs-db --remote --output backup.sql` plus D1 Time Travel.
+
 ## 1. Branches
 
 | Branch | Purpose |

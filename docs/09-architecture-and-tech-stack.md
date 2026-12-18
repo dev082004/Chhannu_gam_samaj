@@ -1,5 +1,7 @@
 # 09 · Architecture and tech stack
 
+> **As built (Dec 2026):** the site is Next.js 16 (App Router, server-rendered) on Cloudflare Workers through OpenNext, with Cloudflare D1 (SQLite) for data, R2 for photos and Turnstile for bot checks. There is no Supabase and no separate API: pages and server actions query D1 directly with parameterised SQL. See the [README](../README.md) for setup and [14 · Security](14-security.md) for the security design. Moving the CSP to per-request nonces is a later step.
+
 Goal: a fast, cheap, low-maintenance site that one developer can run, building on the first draft (plain HTML/JS + Supabase).
 
 ## 1. Overview

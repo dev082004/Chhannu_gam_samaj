@@ -27,6 +27,7 @@ User specification and full SDLC documents for the website of **શ્રી છ
 | 11 | [Deployment and maintenance](11-deployment-and-maintenance.md) | Branches, setup, releases, data migration and launch, running the site, monitoring, cost |
 | 12 | [Project plan](12-project-plan.md) | SDLC phases, sprints, reuse of the first draft, risks, definition of done |
 | 13 | [Open decisions](13-open-decisions.md) | Decisions for Dev and the office bearers |
+| 14 | [Security](14-security.md) | What is built, what to set up in Cloudflare, known gaps |
 
 ## Source of requirements
 
