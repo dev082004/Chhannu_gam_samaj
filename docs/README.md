@@ -35,3 +35,7 @@ User specification and full SDLC documents for the website of **શ્રી છ
 - The first draft site built on 2026-12-14 (not yet in this repository), compared in [00 §6](00-user-spec.md#6-how-this-differs-from-the-first-draft-site).
 
 Diagrams use Mermaid and render directly on GitHub.
+
+## Presentation
+
+[Channu-Gam-Samaj-Website-Spec.pptx](presentation/Channu-Gam-Samaj-Website-Spec.pptx): a 22-slide deck that explains each feature, why the samaj needs it, how the data is stored and found, and the questions for the samaj leaders.
