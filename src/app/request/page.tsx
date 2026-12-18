@@ -125,7 +125,7 @@ export default async function RequestPage({ searchParams }: { searchParams: SP }
   // Step 4: details, consent, send
   const [villages, every, zones] = await Promise.all([activeVillages(), allVillages(), allZones()]);
   const vname = villageNamer(every, lang);
-  const vOpts = every.map((v) => ({ id: v.id, name: vname(v.id) }));
+  const vOpts = villages.map((v) => ({ id: v.id, name: vname(v.id) }));
   const members = draft!.fid
     ? await all<MemberInput & { member_code: string }>(
         "SELECT member_code, full_name_gu, full_name_en, relation_to_head, gender, marital_status, education_level, education_detail, occupation_category, occupation_detail, current_city_text, blood_group, vatan_village_id, vatan_text, mosal_village_id, mosal_text, show_in_matrimony, blood_donor_opt_in FROM public_members WHERE family_id = ? ORDER BY serial_no",

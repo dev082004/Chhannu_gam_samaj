@@ -107,7 +107,7 @@ for (const [fi, villageId] of familyVillages.entries()) {
   const [ff, ffe] = pick(elderMale);
   const surname = ["પટેલ", "Patel"];
   const headAge = int(38, 72);
-  const vatan = pick(activeIds.concat([2, 4, 6, 8]));
+  const vatan = pick(activeIds);
   const members = [];
   members.push({ rel: "self", g: "male", gu: `${hf}ભાઈ ${ff.replace("ભાઈ", "")} ${surname[0]}`, en: `${hfe}bhai ${ffe.replace("bhai", "")} ${surname[1]}`, age: headAge, ms: "married" });
   const [wf, wfe] = pick(femaleNames);
@@ -148,7 +148,7 @@ for (const [fi, villageId] of familyVillages.entries()) {
       relation_to_head: m.rel, gender: m.g,
       birth_date: exactDate ? `${birthYear}-${pad(int(1, 12), 2)}-${pad(int(1, 28), 2)}` : null,
       birth_year: exactDate ? null : birthYear, birth_date_is_estimated: exactDate ? 0 : 1,
-      marital_status: m.ms, vatan_village_id: vatan, mosal_village_id: pick(activeIds.concat([10, 20, 30])),
+      marital_status: m.ms, vatan_village_id: vatan, mosal_village_id: pick(activeIds),
       education_level: edu, education_detail: pick(eduDetail[edu] || [""]),
       blood_group: rand() < 0.1 ? "unknown" : bg,
       occupation_category: occ, occupation_detail: occ ? pick(jobs[occ] || [""]) : "",
@@ -214,8 +214,8 @@ captions.forEach(([gu, en], i) =>
   insert("carousel_slides", { id: randomUUID(), image_path: `/images/gallery/photo-${i + 1}.svg`, caption_gu: `${gu} (નમૂના ફોટો)`, caption_en: `${en} (sample photo)`, sort_order: i, active: 1 })
 );
 const settings = {
-  about_gu: "છન્નુ ગામ સમાજની રચના ૯૬ ગામોએ મળીને કરી હતી. આજે તેમાંથી ૪૮ ગામો સક્રિય છે. આ વેબસાઇટ સમાજના કાર્યક્રમો, યોજનાઓ અને સભ્યોની માહિતી એક જગ્યાએ આપે છે. (નમૂના લખાણ)",
-  about_en: "Channu Gam Samaj was formed by 96 villages, and 48 of them are active today. This website brings the samaj's events, programs and member details together in one place. (Sample text)",
+  about_gu: "છન્નુ ગામ સમાજમાં ૪૮ ગામો છે. આ વેબસાઇટ સમાજના કાર્યક્રમો, યોજનાઓ અને સભ્યોની માહિતી એક જગ્યાએ આપે છે. (નમૂના લખાણ)",
+  about_en: "Channu Gam Samaj brings together 48 villages. This website brings the samaj's events, programs and member details together in one place. (Sample text)",
   contact_phone: "+919000099000",
   contact_email: "",
   office_address_gu: "સમાજ ભવન, ભરૂચ (નમૂનો)",

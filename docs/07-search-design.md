@@ -26,7 +26,7 @@ Behaviour:
 - Names match in Gujarati or English, partially and with small spelling differences (trigram similarity), so *પટેલ રમેશ*, *રમેશભાઈ*, *Ramesh* and *Rameshbhai* all find Rameshbhai Patel. Suffixes like *ભાઈ*, *બેન*, *કુમાર* are ignored when matching.
 - Page size 25 families; "load more".
 
-**Villages in filters.** Village filters list only the 48 active villages. Native village (vatan) and maternal village (mosal) filters list all 96, since older family links still point to inactive villages.
+**Villages in filters.** Every village list on the public site, including native village (vatan) and maternal village (mosal), shows only the 48 active villages (Dev, Dec 18). Older records that point to an inactive village still show its name.
 
 **Gujarati / English matching.** Each member stores `full_name_gu` and `full_name_en`. When English is missing, a transliteration is generated at approval time (rule-based Gujarati→Latin, e.g. using an ITRANS-style table) and stored in a hidden `search_name_latin` column, so English queries still match. Village names have curated English names.
 

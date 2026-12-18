@@ -25,7 +25,8 @@ export default async function Entry({ searchParams }: { searchParams: SP }) {
   const ref = param(sp.ref);
   const villages = await allVillages();
   const vName = villageNamer(villages, lang);
-  const vOpts = villages.map((v) => ({ id: v.id, name: vName(v.id) }));
+  // Pickers offer only the samaj's active villages; older values still show by name.
+  const vOpts = villages.filter((v) => v.is_active).map((v) => ({ id: v.id, name: vName(v.id) }));
   const myVillages = (await activeVillages()).filter((v) => inScope(me, v.id));
 
   const family = kind && kind !== "new_family" && isFamilyCode(code)

@@ -5,7 +5,7 @@ export const LANG_COOKIE = "cgs_lang";
 
 const gu = {
   site_name: "છન્નુ ગામ સમાજ",
-  site_tagline: "૯૬ ગામોનો સમાજ · આજે ૪૮ સક્રિય ગામો",
+  site_tagline: "૪૮ ગામોનો સમાજ",
   lang_switch: "English",
   menu: "મેનુ",
   close: "બંધ કરો",
@@ -50,7 +50,7 @@ const gu = {
   whatsapp: "વોટ્સએપ",
   share_whatsapp: "વોટ્સએપ પર મોકલો",
   villages_map_title: "{n} સક્રિય ગામોનો નકશો",
-  villages_map_note: "સમાજની રચના ૯૬ ગામોએ કરી હતી; આજે {n} ગામો સક્રિય છે.",
+  villages_map_note: "સમાજમાં {n} ગામો છે.",
   pick_village: "ગામ પસંદ કરો",
   search_village: "ગામનું નામ લખો…",
   pick_zone: "તમારો ઝોન પસંદ કરો",
@@ -162,7 +162,7 @@ export type Key = keyof Dict;
 
 const en: Dict = {
   site_name: "Channu Gam Samaj",
-  site_tagline: "A samaj of 96 villages · 48 active today",
+  site_tagline: "A samaj of 48 villages",
   lang_switch: "ગુજરાતી",
   menu: "Menu",
   close: "Close",
@@ -207,7 +207,7 @@ const en: Dict = {
   whatsapp: "WhatsApp",
   share_whatsapp: "Share on WhatsApp",
   villages_map_title: "Map of the {n} active villages",
-  villages_map_note: "The samaj was formed by 96 villages; {n} are active today.",
+  villages_map_note: "The samaj has {n} villages.",
   pick_village: "Choose a village",
   search_village: "Type a village name…",
   pick_zone: "Choose your zone",

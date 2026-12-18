@@ -69,8 +69,8 @@ export default async function Matrimony({ searchParams }: { searchParams: SP }) 
           </select>
         </div>
         <div><label htmlFor="v">{t("pick_village")}</label>{vSelect("v", "v", f.village)}</div>
-        <div><label htmlFor="vt">{t("vatan")}</label>{vSelect("vt", "vt", f.vatan, every)}</div>
-        <div><label htmlFor="ml">{t("mosal")}</label>{vSelect("ml", "ml", f.mosal, every)}</div>
+        <div><label htmlFor="vt">{t("vatan")}</label>{vSelect("vt", "vt", f.vatan, villages)}</div>
+        <div><label htmlFor="ml">{t("mosal")}</label>{vSelect("ml", "ml", f.mosal, villages)}</div>
         <div>
           <label htmlFor="occ">{t("occupation")}</label>
           <select id="occ" name="occ" defaultValue={f.occupation ?? ""}>
